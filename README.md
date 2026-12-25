@@ -2,7 +2,7 @@
 
 Tohid Atashbar. Version 1.0, 25 December 2026. Not yet peer reviewed.
 
-DOI: to be added (ZENODO_DOI_HERE)
+DOI (all versions): [10.5281/zenodo.25633624](https://doi.org/10.5281/zenodo.25633624). Version 1.0: [10.5281/zenodo.25633625](https://doi.org/10.5281/zenodo.25633625).
 
 We give two complementary counterexamples to the existence of approximate Nash equilibria in infinite games with finite action sets, perfect recall, deterministic eventual perfect monitoring and bounded Borel payoffs. First, there is a game in which two players choose simultaneously from binary action sets, every action is disclosed to the opponent after a fixed delay, which may be any number of stages from two on, and there is no 10^-4-equilibrium in independent behavioral strategies when payoffs are normalized to [0,1]. The payoff depends only on the first departure dates, takes finitely many values and is continuous except at the play in which both wait for ever. The two-player theorem, including the reduction from behavioral strategies to laws of departure dates, has been formalized in Coq, with expected payoffs defined there as limits of truncated payoffs. An explicit rational profile bounds the infimum of the normalized maximum regret from above by 81/167936 < 0.000483. Second, a three-player binary game with a deterministic public signal (the maximum of the three actions) and full disclosure two stages later has no 1/(3·10^6)-equilibrium on the unit payoff scale, even though its payoffs are nonnegative and lower semicontinuous. This game takes the payoff table of an absorbing game of Flesch, Thuijsman and Vrieze (2003) and postpones the responses of the waiting players, so that no action stays hidden for ever. A four-player variant replaces the public signal by fixed pairwise delays, and two finite-horizon consistency tests, each of which can be passed at every single horizon, cannot be passed at all horizons, even at positive tolerances. Whether two players suffice with lower-semicontinuous payoffs is left open.
 
@@ -45,4 +45,4 @@ Text and saved output: CC BY 4.0. Programs and Coq files: MIT. See `LICENSE`.
 
 ## How to cite
 
-Atashbar, T. (2026). *Nonexistence of Approximate Nash Equilibria in Two-Player Infinite Games with Eventual Perfect Monitoring: A Fixed-Delay Counterexample and a Lower-Semicontinuous Example with Three Players.* Version 1.0, 25 December 2026. DOI: to be added (ZENODO_DOI_HERE). https://github.com/tatashbar/nonexistence-equilibria-eventual-perfect-monitoring. See `CITATION.cff`.
+Atashbar, T. (2026). *Nonexistence of Approximate Nash Equilibria in Two-Player Infinite Games with Eventual Perfect Monitoring: A Fixed-Delay Counterexample and a Lower-Semicontinuous Example with Three Players.* Version 1.0, 25 December 2026. https://doi.org/10.5281/zenodo.25633624 (all versions); https://github.com/tatashbar/nonexistence-equilibria-eventual-perfect-monitoring. See `CITATION.cff`.
