@@ -1,0 +1,75 @@
+== two_player_identities.py ==
+ok   (corner)
+ok   (R),(Q),(ub),(ub2),(bb),(cc),(ss) as exact statements on 1500 random pairs of laws (N=14)
+ok   Case1 masses .1, .004
+ok   (1b) coefficients
+ok   (1b) <1/2: 0.3428
+ok   (1c)
+ok   g<f impossible
+ok   last display coefficients
+ok   Case1 contradiction 0.71185<0.746
+ok   Case2 thresholds
+ok   c_n<0.005
+ok   regret b_{n-1} <= 0.03882352941176471
+ok   n>=3 impossible: m2<=0.2238
+ok   Case2 contradiction
+ok   Case3 thresholds
+ok   at most two c
+ok   crossing 1.84/.46
+ok   chain 1.1633333333333333 2.4466666666666668 4.793333333333333
+ok   v<=1.52
+ok   three b, two c: 3.5016666666666665>3
+ok   growth 0.9408438957475994
+ok   Prop burst, k=1,2,3,5, w=4/3,3/2,17/10,2; w=2: m2=12/29, value 92/29, value 1
+     outside the range: w=13/10 k=2 still equilibrium for player 1: False
+     outside the range: w=21/10 k=1 still equilibrium for player 1: False
+     outside the range: w=13/10 k=1 still equilibrium for player 1: True
+ok   Prop coin: promise 2; value recursion W=4*17/29+(12/29)(pW+1-p) contracts, fixed point 92/29: 92/29
+ok   Prop perfect: best answers
+ok   Prop perfect: late lone departures
+ok   Prop perfect: stage 1 indifference
+
+== two_player_reduction.py ==
+2 players, exact equality of both payoffs with the product formula:
+  delay 2 stages 5 games 60 violations 0
+  delay 3 stages 5 games 60 violations 0
+  negative control delay 1: violations 52 of 60
+3 players, delay 2, 4 stages, 25 random games: payoff formula, deviation formula and both coupling bounds hold; largest ratios to the bounds: 0.036, 0.021
+
+== regret_upper_bound.py ==
+Player 1 raw value 502917/167936 best 3 normalised regret 81/167936
+Player 2 raw value 41903/41984 best 1 normalised regret 81/167936
+Exact upper certificate passed, including both tail parities and infinity.
+
+== alternating_moves.py ==
+delay 1: identity fails in 4 of 6 (expected: fails)
+all exact checks passed
+
+== more_players.py ==
+n-player pathwise claims ok; exceptional event seen 9959 times
+delay-one equilibrium ok
+
+== three_player_table.py ==
+QAA response: 0 always A: -1 score: 216
+QAB response: -1/2 always A: -1/2 score: 189
+QBA response: 2 always A: 1 score: 285
+QBB response: 4 always A: 3 score: 189
+QQA response: 0 always A: 2 score: 228
+QQB response: 2 always A: 6 score: 195
+QQQ response: 0 always A: 6 score: 189
+checked final gap for epsilon=1/1000000
+
+== three_player_finite_tests.py ==
+QAA response: 0 always A: -1 score: 216
+QAB response: -1/2 always A: -1/2 score: 189
+QBA response: 2 always A: 1 score: 285
+QBB response: 4 always A: 3 score: 189
+QQA response: 0 always A: 2 score: 228
+QQB response: 2 always A: 6 score: 195
+QQQ response: 0 always A: 6 score: 189
+checked final gap for epsilon=1/1000000
+Fixed-cap, tag bound, pairwise transfer constants pass.
+729 local distributions verified, including every deterministic vertex.
+30 finite recursions pass exhaustive pure-plan and telescope checks.
+
+All seven programs passed. They check finite cases and do not replace the proofs.

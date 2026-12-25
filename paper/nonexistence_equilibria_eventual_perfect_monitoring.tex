@@ -1,0 +1,675 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks,hypertexnames=false,hyperfootnotes=false,pdfauthor={Tohid Atashbar}]{hyperref}
+\newcommand{\maintitle}{Nonexistence of Approximate Nash Equilibria in Two-Player Infinite Games with Eventual Perfect Monitoring}
+\newcommand{\mainsubtitle}{A Fixed-Delay Counterexample and a Lower-Semicontinuous Example with Three Players}
+\hypersetup{pdftitle={\maintitle. \mainsubtitle}}
+\setlength{\emergencystretch}{3em}
+\makeatletter\g@addto@macro\UrlBreaks{\do\_}\makeatother
+\urlstyle{tt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\prog}[1]{\expandafter\nolinkurl\expandafter{\detokenize{#1}}}  % program paths
+\makeatletter   % title footnote marks: *, dagger, double dagger
+\renewcommand{\@fnsymbol}[1]{\ensuremath{\ifcase#1\or *\or \dagger\or \ddagger\else\@ctrerr\fi}}
+\makeatother
+\newcommand{\E}{\mathbb E}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\strong}[1]{\textbf{#1}}
+\newcommand{\lead}[1]{\par\medskip\noindent\textbf{#1.}\enspace\ignorespaces}  % also usable inside a proof
+\newcommand{\Endproof}{\hfill$\square$\par}
+\allowdisplaybreaks[2]
+\title{\vspace{-3em}\maintitle\\[0.6ex] \large \mainsubtitle}
+\author{Tohid Atashbar\thanks{ORCID 0009-0006-9907-2777. The views expressed in this paper are those of the
+author and do not necessarily represent the views of the IMF, its Executive Board, or IMF management.}}
+\date{Version 1.0, 25 December 2026\\[1.2ex] {\normalsize This is ongoing work. For the most recent version, check}\\ {\normalsize\url{https://github.com/tatashbar/nonexistence-equilibria-eventual-perfect-monitoring}.}}
+
+\renewcommand{\labelitemi}{$\bullet$}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent We give two complementary counterexamples to the existence of approximate Nash equilibria in infinite games with finite action sets, perfect recall, deterministic eventual perfect monitoring and bounded Borel payoffs. First, there is a game in which two players choose simultaneously from binary action sets, every action is disclosed to the opponent after a fixed delay, which may be any number of stages from two on, and there is no $10^{-4}$-equilibrium in independent behavioral strategies when payoffs are normalized to $[0,1]$. The payoff depends only on the first departure dates, takes finitely many values and is continuous except at the play in which both wait for ever. The two-player theorem, including the reduction from behavioral strategies to laws of departure dates, has been formalized in Coq, with expected payoffs defined there as limits of truncated payoffs. An explicit rational profile bounds the infimum of the normalized maximum regret from above by $81/167936<0.000483$. Second, a three-player binary game with a deterministic public signal (the maximum of the three actions) and full disclosure two stages later has no $(3\cdot10^6)^{-1}$-equilibrium on the unit payoff scale, even though its payoffs are nonnegative and lower semicontinuous. This game takes the payoff table of an absorbing game of Flesch, Thuijsman and Vrieze (2003) and postpones the responses of the waiting players, so that no action stays hidden for ever. A four-player variant replaces the public signal by fixed pairwise delays, and two finite-horizon consistency tests, each of which can be passed at every single horizon, cannot be passed at all horizons, even at positive tolerances. Whether two players suffice with lower-semicontinuous payoffs is left open.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 91A05, 91A06, 91A10, 91A20, 60G40. \quad \textbf{JEL:} C72, C73. \quad \textbf{Keywords:} approximate Nash equilibrium, nonexistence, infinite games, imperfect monitoring, eventual perfect monitoring, delayed observation, Borel payoff, stopping games, lower-semicontinuous payoff, behavioral strategies.
+
+\section{Introduction}\label{sec:intro}
+\citet{Shmaya} studied infinite two-player games in which each player sees the past only partially, but every past action becomes known to everybody after finitely many stages. He called this \emph{eventual perfect monitoring}. In his model two players move alternately and payoffs are win--lose, and he proved that such games are determined when the winning set is Borel. \citet{ArieliLevy} extended Shmaya's theorem to stochastic monitoring, again for two-player zero-sum games. Shmaya also asked, in his Section~6, whether games with eventual perfect monitoring are determined for general payoff functions. For zero-sum games this question is settled for bounded Borel payoffs: every such game has a value \citep{Atashbar}. That paper left open whether approximate Nash equilibria always exist when the game is not zero-sum. The present paper answers this in the negative.
+
+\medskip
+\noindent\textbf{Question.} \emph{Finitely many players with finite action sets move simultaneously for ever. Each has perfect recall and deterministic eventual perfect monitoring, payoffs are bounded Borel functions of the play, and the players randomize independently. Is there an $\eps$-equilibrium for every $\eps>0$?}
+
+\medskip
+The answer is no. Two players, two actions and a delay of two stages are enough. A separate three-player construction establishes nonexistence even for nonnegative lower-semicontinuous payoffs. We give both because neither result implies the other.
+
+\begin{theorem}\label{main}
+Let $d\ge2$. There is a two-player game in which both players choose simultaneously from $\{0,1\}$ at every stage, each action is seen by the opponent exactly $d$ stages later, payoffs lie in $[0,1]$, take finitely many values and are continuous except at the play in which both always choose $0$, and there is no $10^{-4}$-equilibrium in behavioral strategies.
+\end{theorem}
+
+The counterexamples have different strengths. Theorem~\ref{main} has only two players and no aggregate signals. Theorem~\ref{thm:three} establishes failure of approximate equilibrium even for lower-semicontinuous payoffs, albeit with three players and a deterministic public signal, the maximum of the three actions. Theorem~\ref{thm:reporter} gives a separate four-player implementation with only pairwise disclosures. In normalized units the three guaranteed gaps are, respectively, $10^{-4}$, $(3\cdot10^6)^{-1}$, and $(12\cdot10^6)^{-1}$. Sections~\ref{sec:finitecap} and~\ref{sec:jointbins} apply the three-player example to two finite-horizon consistency tests, which are defined there. None of these results contradicts the determinacy of zero-sum games or the existence of equilibria under full public monitoring.
+
+The payoff function of the two-player game does not depend on $d$. It is given in Section~\ref{sec:game}. Let $\rho$ be the infimum, over all pairs of strategies, of the larger of the two normalized gains from a deviation. Theorem~\ref{general} gives $\rho\ge10^{-4}$, and explicit rational laws give $\rho\le81/167936$ (Proposition~\ref{rational}). The exact value is not known. The delay is what matters: when actions are seen at once, the same payoff function has an exact equilibrium (Proposition~\ref{perfect}). A single stage $D\ge2$ at which both players know all earlier actions also restores an exact equilibrium (Proposition~\ref{cut}), and so do suitable public coin tosses (Proposition~\ref{coin}). Continuous payoffs always admit approximate equilibria (Remark~\ref{cont}). These observations identify three conditions relevant to this particular example: information windows that overlap for ever, a discontinuity at infinity, and the absence of extrinsic public randomization. They do not assert that these conditions are necessary for every counterexample to the existence of approximate equilibria.
+
+\paragraph{Stopping and timing games.} The game is a stopping game with deterministic payoffs in which a stop is seen late and play goes on after the first stop. In the classical model the game ends at the first stop, and there every two-player stopping game in discrete time with integrable payoffs has $\eps$-equilibria \citep{ShmayaSolan}. \citet{SST}, a preprint, state the same for every three-player stopping game with common information. In our three-player example the payoff also depends on actions taken one stage after the first stop, so it is not a stopping game in their sense. \citet{LSV} give a three-player game of timing in continuous time without $\eps$-equilibria for small $\eps$.
+
+\citet{Bae}, a preprint, states that a two-player stopping game with bounded payoffs can fail to have approximate equilibria when one player receives a single private signal at the start, although the other player learns everything two stages later. Two features are the same as here: there are two players, and what is hidden is hidden for two stages only. The difference is in what is hidden. There nature draws a signal on a rich probability space, and public signals independent of the state do not restore existence. Here nature makes no move, only binary actions are hidden, and suitable public coin tosses restore an exact equilibrium (Proposition~\ref{coin}). We have seen only the abstract of that preprint.
+
+\paragraph{Games without approximate equilibria.} \citet{SimonTomkowicz} construct a three-player Bayesian game with a continuum of types and no approximate equilibrium in Borel measurable strategies. The two-player game of this paper has no exogenous type or state, and suitable public coin tosses restore an exact equilibrium. \citet{Levy} discusses games without approximate equilibria and asks about two-player games with separately continuous payoffs. Our two-player example does not settle that question, because no compact topology on the space of dates makes $u_1$ separately continuous.\footnote{In the notation of Section~\ref{sec:game}: along even $t\to\infty$, $u_1(t,s)$ is eventually $4$ for every finite $s$, whereas $u_1(t,\infty)=-1$ for every such $t$. In a compact topology a subnet of these dates would converge to a date that pays $4$ against every finite $s$. Only $\infty$ has this property, but $u_1(\infty,\infty)=1\ne-1$.}
+
+\paragraph{Eventual perfect monitoring.} \citet{Shmaya} proves determinacy for Borel winning sets, and \citet{ArieliLevy} treat stochastic signals. \citet{Atashbar} proves that two-player zero-sum games with eventual perfect monitoring have a value for every bounded Borel payoff, and gives existence results for approximate equilibria in special classes of games with several players. The present examples show that such an existence result does not hold for all bounded Borel payoffs. Chapter~7 of the book of \citet{SolanBook} presents Shmaya's theorem (Theorem~7.27), and its Section~7.5 states the question for bounded Borel payoffs, treated in \citet{Atashbar}, as open. Problems~3 and~4 of Chapter~8 concern other equilibrium questions, for the Big Match without the tail condition and for subgame-perfect approximate equilibria with tail-measurable payoffs. We found no example of the kind given here in the works named in this section.
+
+A weaker requirement is that the players eventually learn only the outcome, not the whole play. Section~7.5 and Problem~5 of Chapter~8 of \citet{SolanBook} concern this condition. The last paragraph of Section~6 of \citet{Shmaya} describes a game without a value under eventual monitoring of the payoff. It adapts a recursive game with incomplete information of \citet[Section~4.1]{RSV}: each player chooses a bit, the sum of the bits modulo two replaces the state of nature, and the hidden bit is revealed at absorption; without absorption the payoff is zero and the bit stays hidden. For winning sets Shmaya leaves the corresponding question open. That game does not have eventual perfect monitoring of the whole play.
+
+The same holds for the zero-sum stopping game in Exercise~6 of Section~7.6 of \citet{SolanBook}, in which both players have perfect recall, the first move of each player is hidden for ever, and there is no value. Appendix~\ref{sec:solanexercise} shows that its lower and upper values are $1/3$ and $1/2$. It is an example without eventual disclosure, not under the monitoring of this paper.
+
+\paragraph{Perfect monitoring.} For multiplayer games with perfect monitoring and Borel payoffs, \citet{Yin}, a preprint, states a general existence result, which we have not checked. Our examples have imperfect monitoring and do not bear on it.
+
+\paragraph{Delays.} \citet{BB} show that, for games on finite graphs with observed states and with shift-invariant and submixing payoffs, pure equilibrium payoffs survive uniformly bounded signaling delays. Our payoffs depend on the departure dates and are not shift-invariant.
+
+\paragraph{Unobserved actions.} The three-player construction in Section~\ref{sec:three} rests on \citet{FTV}. Their Example~2 is a three-player absorbing game with the payoff table used here, in which a player observes the state, his own action and the payoffs of all players but not the actions of the others, and their Theorem~10 shows that it has no $\eps$-equilibria for small $\eps>0$. In that game some actions are never disclosed. We change the timing so that every action is disclosed after two stages, and we give an explicit bound. 
+
+The same article also has a two-player absorbing game with two actions each and no $\eps$-equilibrium for $\eps<1/8$ (Example~1 and Theorem~3), in which a player observes only the state, his own actions and his own payoffs. Nonexistence for two players with permanently hidden actions is therefore known; what is added here is that every action is disclosed after a fixed delay. The two-player construction of this paper is different and does not use their tables.
+
+\section{The game}\label{sec:game}
+At each stage $1,2,3,\dots$ both players simultaneously choose $0$ (``stay'') or $1$ (``leave''). Let $T_i\in\{1,2,\dots\}\cup\{\infty\}$ be the first stage at which player $i$ chooses $1$. Play goes on for ever, but the payoffs $(u_1,u_2)$ depend only on $(T_1,T_2)=(t,s)$:
+\begin{enumerate}[label=(\roman*),nosep]
+\item nobody ever leaves: $(1,1)$;
+\item player 2 leaves first, $t\ge s+2$ or $t=\infty>s$: $(4,0)$;
+\item player 1 leaves first, $s\ge t+2$ or $s=\infty>t$: $(3,1)$ if $t=1$; $(-1,1)$ if $t$ is even; $(0,1)$ if $t\ge3$ is odd;
+\item they leave at nearly the same time, $|t-s|\le1$:
+\[\begin{array}{l|ccc} & s=t-1&s=t&s=t+1\\ \hline t=1&\text{--} &(3,4)&(3,1)\\ t\text{ even}&(10,0)&(10,0)&(-1,4)\\ t\ge3\text{ odd}&(4,4)&(8,1)&(8,1)\end{array}\]
+\end{enumerate}
+The normalized payoffs are $\bar u_1=(u_1+1)/11$ and $\bar u_2=u_2/4$. They lie in $[0,1]$.
+
+\paragraph{Monitoring.} Each player remembers his own actions. The monitoring has \emph{fixed delay $d$} if at stage $t$ a player knows exactly the opponent's actions at stages $\le t-d$. More generally it has \emph{delay at least two} if at every stage $t$ what a player knows about the opponent is a function of the opponent's actions at stages $\le t-2$. Fixed delay $d=1$ is perfect monitoring of simultaneous moves.
+
+With a fixed delay $d$ the game has perfect recall. If two plays first differ at stage $r$, then both players distinguish them at every stage $t\ge r+d$. So the monitoring is deterministic and eventually perfect. The payoffs are Borel, since $T_1$ and $T_2$ are. They are continuous at every play except $(0,0),(0,0),\dots$, because by (ii) and (iii)
+\begin{equation}\label{corner}
+u(t,s)=u(t,\infty)\ \text{ if }t<\infty,\ s\ge t+2,\qquad u(t,s)=u(\infty,s)\ \text{ if }s<\infty,\ t\ge s+2,
+\end{equation}
+where the larger date may be $\infty$.
+
+\paragraph{Strategies.} A behavioral strategy of player $i$ gives, for every stage $t$ and every information cell of $i$ at $t$, the probability of choosing $1$. The players randomize independently. A pair $(\sigma_1,\sigma_2)$ is an \emph{$\eps$-equilibrium} if no player can raise his expected payoff by more than $\eps$ by changing to any other behavioral strategy.
+
+\begin{theorem}\label{general}
+Under every monitoring with delay at least two, in particular for every fixed delay $d\geq 2$, the game with payoffs $\bar u_1,\bar u_2$ has no $10^{-4}$-equilibrium in behavioral strategies.
+\end{theorem}
+With the properties of the payoffs noted above, the case of a fixed delay is Theorem~\ref{main}.
+
+\section{Why there is no approximate equilibrium: an informal account}
+Two partners run a venture. Each may walk out once, and a departure becomes known to the other only later. If both stay for ever, each gets $1$. If the other one leaves alone, player 1 gets $4$ and player 2 gets $1$. Walking out alone late in the game is costly: player 1 gets $-1$ at an even date (a \emph{bold} exit) or $0$ at an odd date (a \emph{cautious} exit), and player 2 gets $0$. The only reason to leave late is to leave at about the same time as the other. Player 1 gains from leaving together with player 2, and he gains more by a bold exit. Player 2 gains if he leaves right \emph{after} a bold exit or right \emph{before} a cautious one. News is slow, so nobody can wait and see.
+
+\emph{Departures come in chains.} A bold exit tempts player 2 to leave just afterwards. This tempts player 1 to leave at that later time. If he answers with the next bold exit, the chain moves one step into the future. If he answers with a cautious exit, he tempts player 2 to leave just before it, and the chain can close. A chain can end only where bold answers give way to cautious ones.
+
+\emph{When can a chain end?} The bold exit has the larger bonus and the larger loss. Suppose player 1 expects $w$ if nobody leaves any more. Then a short burst of departures around any late date can be sustained if $\frac43\le w\le2$ (Proposition~\ref{burst}). The true value of $w$ is $1$, which is too low: without a later burst to hope for, no late burst can be sustained. So nobody leaves late.
+
+\emph{The chase starts at the beginning.} If nobody leaves late, player 1 prefers his early exit at stage 1, which is worth $3$. That tempts player 2 to leave at stage 1, which tempts player 1 to use the bold exit at stage 2 instead, which tempts player 2 to leave right after it, and so on. The chase could stop at a burst, if player 1 then expected between $\frac43$ and $2$. He expects that only if a further burst is to come. So every burst needs a later one, and there is no last burst. Bursts for ever would mean that somebody leaves with probability one, but then each player would rather be the one who stays.
+
+This is an explanation and not a proof. The proof follows.
+
+\section{Reduction to laws of departure dates}
+\begin{lemma}\label{red}
+Let the monitoring have delay at least two. For a behavioral strategy $\sigma_i$ let $\mu_i$ be the law of $T_i$ when the opponent always plays $0$. Then
+\[\E_{\sigma_1,\sigma_2}u(T_1,T_2)=\int u\,d(\mu_1\otimes\mu_2).\]
+Every law on $\{1,2,\dots\}\cup\{\infty\}$ is the $\mu_i$ of some strategy $\sigma_i$. Hence $(\sigma_1,\sigma_2)$ is an $\eps$-equilibrium if and only if neither player can gain more than $\eps$ in the pair $(\mu_1,\mu_2)$ by changing his own law. The same holds with $\bar u$ in place of $u$.
+\end{lemma}
+\begin{proof}
+Fix the private random choices of both players in advance, one for each information cell, independently of each other. Let $\tau_i$ be the first departure prescribed by $\sigma_i$ when the opponent always plays $0$. It depends only on the random choices of player $i$, so $\tau_1,\tau_2$ are independent with laws $\mu_1,\mu_2$. Let $m=\min(\tau_1,\tau_2)$. If $m=\infty$, then by induction nobody ever leaves. Let $m<\infty$. At a stage $t\le m+1$ a player's knowledge about the opponent depends only on the opponent's actions at stages $\le m-1$, and by induction on the stage these are all $0$. So up to stage $m+1$ both act as they would against an opponent who always plays $0$. Hence, for each $i$, either $T_i=\tau_i\le m+1$, or both $T_i$ and $\tau_i$ are $\ge m+2$. For one of the players $T_j=\tau_j=m$. By \eqref{corner}, $u(T_1,T_2)=u(\tau_1,\tau_2)$. This proves the formula.
+
+A law on the dates is generated by its hazard rates, using a strategy that ignores the opponent. The formula holds for every pair of strategies, and $\mu_j$ does not change when player $i\ne j$ deviates. So a gain in $(\mu_1,\mu_2)$ by some law is a gain in the game by a strategy that generates it, and a gain in the game by a strategy $\sigma_i'$ is a gain in $(\mu_1,\mu_2)$ by the law $\mu_i'$ of $\sigma_i'$. The statement for $\bar u$ follows because $\bar u_1,\bar u_2$ are increasing affine functions of $u_1,u_2$.
+\end{proof}
+
+\section{Proof of Theorem \ref{general}}
+\subsection{Notation and basic inequalities}
+Call player 1's stage $1$ the date $H$, stage $2k$ the date $b_k$, and stage $2k+1$ the date $c_k$ $(k\ge1)$. Call player 2's stages $2k-1$ and $2k$ the two \emph{copies} of $s_k$ $(k\ge1)$. Let $x,y$ be laws of the departure dates of players 1 and 2. We write $b_k,c_k$ also for the probabilities of these dates, $b_0=x(H)$, $c_0=0$, $m_1=x(\infty)$, $m_2=y(\infty)$, and $y_k$ for the total probability of the two copies of $s_k$. Put
+\[S_k=\sum_{j>k}y_j,\qquad L_k=\sum_{j\ge k}b_j+\sum_{j>k}c_j\qquad(k\ge0).\]
+Then $S_0=1-m_2$, $L_0=1-m_1$, $S_{k-1}=S_k+y_k$, $L_{k-1}=L_k+c_k+b_{k-1}$, and $S_k,L_k\to0$.
+
+From the payoffs, player 1's payoff from a date against $y$ is $4(1-m_2)+R$, and player 2's payoff from a date against $x$ is $(1-m_1)+Q$, where for $k\ge1$
+\begin{align}
+&R(b_k)=6y_k-5S_k-m_2,\ \ R(c_k)=4y_{k+1}-4S_{k+1},\ \ R(H)=3m_2-S_0=4m_2-1,\ \ R(\infty)=m_2;\label{R}\\
+&Q(2k-1)=3b_{k-1}-c_k-L_k,\qquad Q(2k)=3c_k-L_k,\qquad Q(\infty)=m_1.\label{Q}
+\end{align}
+For instance, the date $b_k$ earns $4$ against $s_1,\dots,s_{k-1}$, $10$ against both copies of $s_k$, and $-1$ against everything later, so $R(b_k)=4\sum_{j<k}y_j+10y_k-S_k-m_2-4(1-m_2)$. The other lines are similar.
+
+Let $V=\sup R$ and $V'=\sup Q$ over all dates and $\infty$. Then $V\ge m_2$, $V'\ge m_1$, and
+\begin{align}
+&6y_k\le V+m_2+5S_k\ \ (k\ge1),\qquad 4y_k\le V+4S_k\ \ (k\ge2);\label{ub}\\
+&3c_k\le V'+L_k,\qquad 3b_{k-1}\le V'+L_k+c_k\ \ (k\ge1).\label{ub2}
+\end{align}
+The \emph{regret} of a date is $V-R$ for player 1 and $V'-Q$ for player 2.
+
+If $b_k$ has regret at most $\eta$, then
+\begin{equation}\label{bb}
+S_{k-1}\ge\tfrac16(11S_k+V+m_2-\eta),\qquad\text{and, if }k\ge2,\quad \tfrac V2+S_k\ge m_2-\eta .
+\end{equation}
+The first inequality is $S_{k-1}=S_k+y_k$ with $6y_k\ge V-\eta+m_2+5S_k$. For the second, combine this with $6y_k\le\frac32V+6S_k$ from \eqref{ub}.
+
+If $c_k$ has regret at most $\eta$, then
+\begin{equation}\label{cc}
+S_k\ge2S_{k+1}+\tfrac14(V-\eta),\qquad \tfrac V2+S_{k+1}\le m_2+\tfrac32\eta .
+\end{equation}
+Here $4y_{k+1}\ge V-\eta+4S_{k+1}$ gives the first inequality, and $4y_{k+1}\le\frac23(V+m_2+5S_{k+1})$ from \eqref{ub} gives the second.
+
+If some copy of $s_k$ has regret at most $\eta$, then, since $V'\ge m_1$,
+\begin{equation}\label{ss}
+3(b_{k-1}+c_k)\ge m_1+L_k-\eta .
+\end{equation}
+
+\subsection{The three cases}
+Suppose that there is a $10^{-4}$-equilibrium for the normalized payoffs. By Lemma~\ref{red} there are laws $x,y$ with, in the original units,
+\[\sum_tx(t)\,(V-R(t))\le\eps_1:=0.0011,\qquad\sum_sy(s)\,(V'-Q(s))\le\eps_2:=0.0004 .\]
+So the dates of player $i$ with regret above $\eta$ have total probability at most $\eps_i/\eta$, and a date with probability $p>0$ has regret at most $\eps_i/p$. In each case we fix a threshold for each player. Here $\infty$ counts as a date. A date is \emph{bad} if its regret exceeds the threshold, and \emph{good} otherwise.
+
+\paragraph{Case 1: $m_2\le\frac14$.} The thresholds are $0.011$ for player 1 and $0.1$ for player 2. So the bad dates have total probability at most $0.1$ for player 1 and $0.004$ for player 2.
+
+(1a) \emph{$H$ is bad}, since $V-R(H)\ge m_2-4m_2+1\ge\frac14$.
+
+(1b) \emph{If $c_k$ is good, then $S_k\le 2m_2-\frac34V+0.0303<\frac12$.} By \eqref{ub} and \eqref{cc},
+\[S_k=y_{k+1}+S_{k+1}\le\tfrac16(V+m_2)+\tfrac{11}6S_{k+1}\le\tfrac16(V+m_2)+\tfrac{11}6\bigl(m_2+0.0165-\tfrac V2\bigr)= 2m_2-\tfrac34V+0.03025,\]
+and $V\ge m_2$ and $m_2\le\frac14$ give at most $\frac54m_2+0.0303<\frac12$.
+
+(1c) \emph{If $b_0,\dots,b_{k-1}$ and $c_1,\dots,c_k$ are all bad, then both copies of $s_k$ are bad.} Otherwise \eqref{ss} gives $m_1+L_k\le3\cdot0.1+0.1=0.4$. But $m_1+L_k$ and the probabilities of the listed dates add up to $1$, and the latter are at most $0.1$ in total.
+
+Let $f$ be the least $k\ge1$ with $S_k\le\frac12$; it exists since $S_k\to0$. Let $g\in\{1,2,\dots,\infty\}$ be the least $k\ge1$ with $b_k$ good. By (1b), $c_k$ is bad for $1\le k<f$.
+
+Suppose $g<f$. Then (1c) applies to $k=g$, so $y_g\le0.004$. But $S_g>\frac12$ and $b_g$ is good, so $6y_g\ge V-0.011+m_2+5S_g>2.4$, whereas $6y_g\le0.024$. This is a contradiction, so $g\ge f$.
+
+Now (1c) applies to every $k<f$, so $y_1+\dots+y_{f-1}\le0.004$ and $S_{f-1}\ge1-m_2-0.004\ge0.746$. Hence $y_f=S_{f-1}-S_f\ge0.246$, and some copy of $s_f$ is good. By (1c) the date $c_f$ must be good. So (1b) applies to $S_f$, and \eqref{ub} for $k=f$ gives
+\[S_{f-1}\le\tfrac16(V+m_2)+\tfrac{11}6S_f\le\tfrac{23}6m_2-\tfrac{29}{24}V+0.0556\le\tfrac{63}{24}m_2+0.0556\le0.712 ,\]
+which contradicts $S_{f-1}\ge0.746$.
+
+\paragraph{Case 2: $m_2\ge\frac14$ and $m_1\ge\frac16$.} Player 1's $\infty$ has regret at most $\eps_1/m_1\le0.0066$, so $V\le m_2+0.0066$. The threshold for player 2 is $\frac1{15}$, so his bad dates have total probability at most $0.006$. If a copy of $s_k$ is good, then \eqref{ss} gives $b_{k-1}+c_k\ge\frac13(\frac16-\frac1{15})=\frac1{30}$. So only finitely many $k$ have a good copy of $s_k$. Let $n$ be the largest of them, or $n=0$ if there is none. Then $S_n\le0.006$.
+
+Let $n\ge1$. If $c_n\ge0.005$, then its regret is at most $0.22$, so $4y_{n+1}\ge V-0.22+4S_{n+1}\ge0.03$ and $y_{n+1}\ge0.0075>0.006$. Then some copy of $s_{n+1}$ is good, against the choice of $n$. So $c_n<0.005$ and $b_{n-1}\ge\frac1{30}-0.005$. Hence the regret of $b_{n-1}$ is at most $0.039$.
+
+Suppose $n\ge3$. By \eqref{ub}, $S_{n-1}=y_n+S_n\le\frac V4+2S_n\le\frac V4+0.012$, and \eqref{bb} for $b_{n-1}$, where $n-1\ge2$, gives
+\[m_2-0.039\le\tfrac V2+S_{n-1}\le\tfrac34V+0.012\le\tfrac34m_2+0.005+0.012 .\]
+So $\frac14m_2\le0.056$, against $m_2\ge\frac14$. Hence $n\le2$.
+
+Then $S_1\le\frac V4+0.012$: for $n=2$ by the bound just used, and for $n\le1$ because $S_1\le S_n\le 0.006$. By \eqref{ub}, $S_0=y_1+S_1\le\frac16(V+m_2)+\frac{11}6S_1\le\frac16m_2+\frac58V+0.022$. Now $V\ge R(H)=3m_2-S_0$ gives
+\[3m_2\le\tfrac16m_2+\tfrac{13}8V+0.022\le\bigl(\tfrac16+\tfrac{13}8\bigr)m_2+0.033,\]
+that is, $\frac{29}{24}m_2\le0.033$. This is a contradiction.
+
+\paragraph{Case 3: $m_2\ge\frac14$ and $m_1<\frac16$.} The threshold for player 1 is $\eta=0.02$, so his bad dates have total probability at most $0.055$. For player 2 we only use that $\infty$ has regret at most $\eps_2/m_2\le0.0016$, so $V'\le m_1+0.0016$.
+
+\emph{Claim: at most five of the dates $H,b_k,c_k$ $(k\ge1)$ are good.} Put $v=V/m_2\ge1$ and $\sigma_k=S_k/m_2$. Then $\sigma_0=(1-m_2)/m_2\le3$ and $\eta\le0.08\,m_2$. By \eqref{bb} and \eqref{cc}, good dates satisfy
+\begin{align*}
+b_k:&\quad\sigma_{k-1}\ge\tfrac16(11\sigma_k+v+0.92),&&\sigma_k\ge0.92-\tfrac v2\ \text{ if }k\ge2;\\
+c_k:&\quad\sigma_k\ge2\sigma_{k+1}+\tfrac14(v-0.08),&&\sigma_{k+1}\le1.12-\tfrac v2 .
+\end{align*}
+Recall that $\sigma_k$ is nonincreasing in $k$.
+\begin{itemize}[nosep]
+\item \emph{At most two of the $c_k$ are good.} Let $c_i,c_j,c_l$ be good with $i<j<l$. Then $\sigma_{j+1}\ge\sigma_l\ge\frac14(v-0.08)$ and $\sigma_{i+1}\ge\sigma_j\ge\frac34(v-0.08)$. So $1.12-\frac v2\ge\frac34v-0.06$ and $v\le0.944$, a contradiction.
+\item \emph{At most three of the $b_k$ with $k\ge1$ are good.} Let $b_{k_1},\dots,b_{k_4}$ be good with $k_1<\dots<k_4$. As $\sigma_{k_4}\ge\max(0,0.92-\frac v2)$, we get $\sigma_{k_4-1}\ge\frac16\max(v+0.92,\,11.04-4.5v)\ge0.46$, the two terms being equal at $v=1.84$. With $v\ge1$ it follows in turn that $\sigma_{k_3-1}\ge\frac16(11\cdot0.46+1.92)>1.16$, $\sigma_{k_2-1}>2.44$ and $\sigma_{k_1-1}>4.7>3$, a contradiction.
+\item \emph{Three good $b_k$ and two good $c_k$ are impossible.} Two good dates $c_i,c_j$ with $i<j$ give $\frac14(v-0.08)\le\sigma_j\le\sigma_{i+1}\le1.12-\frac v2$, so $v\le1.52$. Three good dates $b_{k_1},b_{k_2},b_{k_3}$, where $k_3\ge3$, give $\sigma_{k_3-1}\ge\frac16(11.04-4.5v)$, then $\sigma_{k_2-1}\ge\frac16(21.16-7.25v)$, and then $\sigma_{k_1-1}\ge\frac16(39.71-12.3v)\ge\frac16(39.71-18.70)>3$, a contradiction.
+\end{itemize}
+So at most four of the $b_k,c_k$ with $k\ge1$ are good, and at most five dates in all.
+
+\emph{Growth.} Add up the probabilities of player 1's finite dates from late to early, in the order $\dots,b_k,c_k,b_{k-1},c_{k-1},\dots,c_1,b_0$. Let $U$ be the current sum. When $c_k$ is added, $U=L_k$. When $b_{k-1}$ is added, $U=L_k+c_k$. By \eqref{ub2} the new term is at most $\frac13(V'+U)$, so $V'+U$ grows at most by the factor $\frac43$. We use this for good dates, at most five times. The bad dates add at most $0.055$ in total. By the claim only finitely many dates are good. Starting at a $K$ beyond all of them, where $L_K$ is as small as we like, we get
+\[1\le V'+L_0\le\bigl(\tfrac43\bigr)^5(V'+0.055)\le4.2141\,\bigl(\tfrac16+0.0566\bigr)<0.942 .\]
+Here $V'+L_0\ge m_1+1-m_1=1$. This is a contradiction.
+
+The three cases cover all $(m_1,m_2)$. This proves Theorem~\ref{general}. \qed
+
+\section{An explicit upper bound on minimum regret}\label{upper}
+Let $\rho$ denote the infimum, over all independent behavioral profiles, of the larger of the two normalized best-response gains. By Lemma~\ref{red}, $\rho$ is the same number for every monitoring in Theorem~\ref{general}, and it may be computed from pairs of laws of departure dates.
+
+\begin{proposition}\label{rational}
+For the two-player game,
+\[
+ 10^{-4}\le \rho\le \frac{81}{167936}<0.000483 .
+\]
+The upper bound is attained as the maximum regret of a specific pair of laws.
+\end{proposition}
+\begin{proof}
+Theorem~\ref{general} gives $\rho\ge10^{-4}$. For the upper bound, take the following laws, assigning zero mass at every omitted date.
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Date & 1 & 4 & 5 & 6 & 7 & 12 & $\infty$ & Total\\
+\midrule
+$1024x$ & 256 & 144 & 192 & 81 & 108 & 0 & 243 & 1024\\
+$984y$ & 37 & 341 & 0 & 180 & 90 & 8 & 328 & 984\\
+\bottomrule
+\end{tabular}
+\end{center}
+In raw units the pure-date expected payoffs of player 1 at dates 1 through 13, multiplied by 984, are
+\[
+ 2952,\ -577,\ 2876,\ 2952,\ 2952,\ 2886,\ 2952,\ 2796,\ 2592,\ 2256,\ 2656,\ 2344,\ 2624 .
+\]
+From date 14 on, all finite opposing departures are at least two stages earlier. Against the mass at infinity the payment depends only on parity. The resulting raw payoffs are $7/3$ for even dates and $8/3$ for odd dates. Never leaving pays 3. For player 2 the raw payoffs are 1 at dates $1,4,5,6,7$ and $\infty$, $1/4$ at 2 and 3, and $781/1024$ at every remaining date. (At date $8$ the only neighboring date in the support of $x$ is $7$, where player~2 gets $1$ as he does when he leaves later.)
+
+The only supported suboptimal choices are date 6 for player 1 and date 12 for player 2. So the normalized regrets of the two players are
+\[
+ \frac{81}{1024}\frac{3-481/164}{11}
+ = \frac{8}{984}\frac{1-781/1024}{4}
+ = \frac{81}{167936}.
+\]
+The payoff of any law against a fixed opposing law is an average of the pure-date payoffs. By Lemma~\ref{red}, every behavioral strategy, including one that reacts to observations, earns against the opponent the payoff of its law, and every law comes from some behavioral strategy. So the two regrets above are the exact best-response gains in the game.
+\end{proof}
+The exact value of $\rho$ remains unknown.
+
+\section{What the delay, the overlap and the independence do}\label{sharp}
+\begin{proposition}\label{perfect}
+With perfect monitoring $(d=1)$ the game of Section~\ref{sec:game} has an exact equilibrium.
+\end{proposition}
+\begin{proof}
+\emph{After stage 1.} If nobody has left, both stay for ever. If player 2 has left alone at $s$, player 1 leaves at $s+1$ when $s$ is odd and stays when $s$ is even. If player 1 has left alone at $t$, player 2 leaves at $t+1$ when $t$ is even and stays when $t$ is odd. These answers are optimal: $10>4$, $4=4$, $4>1$, $1=1$. If nobody left at stage 1, staying gives $(1,1)$, while leaving alone gives player 1 $-1$ or $0$ and player 2 $0$.
+
+\emph{At stage 1} player 1 leaves with probability $\frac14$ and player 2 with probability $\frac29$. Player 1 gets $3$ from leaving and $\frac29\cdot10+\frac79\cdot1=3$ from staying. Player 2 gets $\frac14\cdot4+\frac34\cdot 0=1$ from leaving and $1$ from staying.
+\end{proof}
+So, among fixed delays $d\ge1$, this payoff function has $\eps$-equilibria for every $\eps>0$ if and only if $d=1$.
+
+\begin{proposition}\label{cut}
+Take any deterministic monitoring with perfect recall, and suppose there is one stage $D\ge2$ at which both players know all actions of the stages before $D$. Then the game has an exact equilibrium.
+\end{proposition}
+\begin{proof}
+Let play from stage $D$ on be as follows. If nobody has left before $D$, both stay for ever, with payoff $(1,1)$; a deviation gives player 1 $-1$ or $0$ and player 2 $0$. If exactly one player has left before $D$, the other chooses a date $\ge D$, or $\infty$, that maximizes his own payoff, which takes finitely many values. If both have left, play is arbitrary. This makes the stages before $D$ a finite game with perfect recall, which has an equilibrium in behavioral strategies. Both parts together are an equilibrium, since after $D$ a deviating player cannot do better than the payoff used in the finite game.
+\end{proof}
+
+\begin{proposition}\label{burst}
+Let $\frac43\le w\le2$, and replace the payoff of ``nobody ever leaves'' by $(w,1)$. Restrict both players to dates $\ge2$ and $\infty$. Then for every $k\ge1$ the following laws are an exact equilibrium:
+\[x(2k)=\tfrac3{16},\ x(2k+1)=\tfrac4{16},\ x(\infty)=\tfrac9{16};\qquad y(2k):y(2k+1):y(\infty)=\tfrac{4+9w}{24}:\tfrac w4:1 .\]
+\end{proposition}
+\begin{proof}
+Formulas \eqref{R} and \eqref{Q} hold with $R(\infty)=wm_2$. For player 2, $Q(2k)=3\cdot\frac4{16}-\frac3{16}\cdot 1=\frac9{16}$, where $L_k=b_k=\frac3{16}$; $Q(2k+1)=3b_k=\frac9{16}$ and $Q(\infty)=m_1=\frac9{16}$. Later dates give $0$. Earlier dates give $-\frac7{16}$. For player 1 take $m_2$ as the unit. Then $y_k=\frac{4+9w}{24}$, $y_{k+1}=\frac w4$, $S_{k+1}=0$ and $S_k=\frac w4$. So $R(b_k)=\frac{4+9w}4-\frac{5w}4-1=w$, $R(c_k)=w$ and $R(\infty)=w$. Moreover $R(b_{k+1})=\frac{3w}2-1\le w$ because $w\le2$, and, if $k\geq2$, $R(c_{k-1})=\frac{4+9w}6-w=\frac23+\frac w2\le w$ because $w\ge\frac43$. Later dates give at most $0$ and earlier ones less than $0$.
+\end{proof}
+
+\begin{proposition}\label{coin}
+Let the monitoring have fixed delay $d\ge2$. There are stages $n_1<n_2<\cdots$ and a number $p\in(0,1)$ such that the game has an exact equilibrium if in addition, just before each stage $n_r$, both players observe a public coin that shows heads with probability $p$, the coins being independent of each other and of the players' private randomization.
+\end{proposition}
+\begin{proof}
+Take numbers $k_1<k_2<\dots$ with $k_1\ge2$ and $k_{r+1}\ge k_r+d+3$. Just before stage $n_r=2k_r+3+d$, let the players see a coin that shows heads with probability $p=\frac{29}{63}$. Phase $1$ is always played. In phase $r$ the players use the laws of Proposition~\ref{burst} with $w=2$ and $k=k_r$. The laws specify departures at the indicated finite dates only. The choice $\infty$ means waiting throughout this phase. Both players ignore further observations until the coin date and choose zero outside the designated dates. At the coin date they both know the history through $2k_r+2$. Start phase $r+1$ if the history through $2k_r+2$, which both know, contains no departure and the coin shows heads. Otherwise prescribe zero forever. A possible unilateral departure in the interval after $2k_r+2$ and before the coin is too far from the next designated date to interact with it. Its payoff is already fixed.
+
+ For $w=2$ we have $m_2=\frac{12}{29}$, and the payoffs in Proposition~\ref{burst} are $4\cdot\frac{17}{29}+2\cdot\frac{12}{29}=\frac{92}{29}$ for player 1 and $1$ for player 2. The promise after a phase in which nobody leaves is $p\cdot\frac{92}{29}+(1-p)\cdot1=2$ for player 1 and $1$ for player 2. 
+
+To justify this continuation calculation, first end the comparison after $J$ active phases by crediting the promised value $(92/29,1)$ only if phase $J+1$ is reached and nobody has left before the coin date. If an unobserved gap departure has already fixed the payoff, retain that actual fixed payoff instead of crediting the promise. During a phase, a plan with no departure by the coin date corresponds to the choice $\infty$ in Proposition~\ref{burst}. If the opponent has already departed, later moves cannot affect the payment once the two-stage window has passed. All choices before that window closes obey the same coupling as in Lemma~\ref{red}. A unilateral plan to leave in a gap before the coin is just another finite date covered by Proposition~\ref{burst}. After tails, continuing to wait is optimal. After heads, conditional on a live history, apply the same argument to the next phase. The public draw is independent of all past actions, and each active phase uses fresh private draws. Backward induction over the phases shows that in this comparison the prescribed strategies give $(\frac{92}{29},1)$, and that no deviation with first departure at stage $2$ or later gives a player more than this, even if it depends on earlier coins. The comparison changes an expected payoff by at most $11p^J$, since reaching its end requires $J$ consecutive heads. Letting $J$ tend to infinity gives the same two statements for the game itself. Leaving at stage 1 gives player 1 $3<\frac{92}{29}$, since player 2 does not leave before stage $4$. It gives player 2 $0<1$. 
+\end{proof}
+Suitable public randomization changes the conclusion for this particular game. A third player with a constant payoff can toss such coins: he randomizes $d$ stages before the coin date, and both players see the result at the coin date. For this reason one may not simply add ``dummy'' players to the example; see the next section.
+
+\section{Robustness and more players}
+\begin{proposition}\label{open}
+Let $v_1,v_2$ be bounded Borel functions of the whole play with $\sup|v_i-\bar u_i|\le\frac1{30000}$ for $i=1,2$. Under a monitoring as in Theorem~\ref{general} the game with payoffs $v_1,v_2$ has no $\frac1{30000}$-equilibrium.
+\end{proposition}
+\begin{proof}
+An $\eps$-equilibrium for $v$ is an $(\eps+2\kappa)$-equilibrium for $\bar u$ if $|v_i-\bar u_i|\le\kappa$, and $3/30000=10^{-4}$.
+\end{proof}
+So the pairs of payoff functions without a $\frac1{30000}$-equilibrium contain a nonempty open set in the sup norm.
+
+\begin{proposition}\label{nplayers}
+Let $n\ge2$ and $d\ge2$. There is an $n$-player game in which every player chooses from $\{0,1\}$ at every stage, all actions are seen by all players with fixed delay $d$, payoffs are Borel with values in $[0,1]$, and there is no $\eps$-equilibrium for any $\eps\le10^{-4}/(3n-5)$.
+\end{proposition}
+\begin{proof}
+Let players 1 and 2 have the payoffs $\bar u_1,\bar u_2$, functions of $T_1,T_2$ only. Let a player $j\ge3$ get $1$ if he always plays $0$, and $0$ otherwise. Let $\sigma$ be an $e$-equilibrium. Since always playing $0$ gives $1$, a player $j\ge3$ ever plays $1$ with probability at most $e$.
+
+Fix all private randomness in advance. Let $z$ be the play of players $3,\dots,n$ when players 1 and 2 always play $0$, and let $r$ be the first stage at which $z$ contains a $1$ ($r=\infty$ if there is none). For a possible value $z'$ of $z$, let $T_i^{z'}$ be the first departure of $i\in\{1,2\}$ when the other one of the two always plays $0$ and players $3,\dots,n$ play $z'$. Write $T_i^0$ for $z'=0$. By the delay,
+\begin{equation}\label{zz}T_i^{z}=T_i^0\quad\text{or}\quad \min(T_i^{z},T_i^0)\ge r+2 .\end{equation}
+Up to stage $\min(T_1^z,T_2^z)+1$ nobody has seen a departure of player 1 or 2. As in Lemma~\ref{red}, the payoffs of players 1 and 2 under $\sigma$ are $\E\bar u(T_1^z,T_2^z)$. If player 1 deviates to a fixed date $t$, he gets $\E\bar u_1(t,T_2^z)=\int\bar u_1(t,\cdot)\,d\nu_2$, where $\nu_i$ is the law of $T_i^z$. The same holds for player 2.
+
+Let $z',z''$ be independent copies of $z$, independent of the randomness of players 1 and 2, with first stages $r',r''$. Suppose $\mu:=\min(T_1^0,T_2^0)<\min(r',r'')$. Then $\bar u(T_1^{z'},T_2^{z''})=\bar u(T_1^0,T_2^0)$. Indeed, by \eqref{zz} the smaller of the two dates does not change, and the other one does not change or is at least $\min(r',r'')+2\ge\mu+3$ before and after; now use \eqref{corner}. If $\mu=\infty=\min(r',r'')$, nothing changes at all. The same holds for $z'=z''=z$.
+
+The event $\{r<\infty,\ r\le\mu\}$ has probability at most $(n-2)e$. On this event $T_i^0\ge r$, and so $T_i^z\ge r$ by \eqref{zz}, for $i=1,2$. Hence players 1 and 2 play $0$ before stage $r$ in the actual play as well, and some player $j\ge3$ really plays $1$ at stage $r$. The date $\mu$ is independent of $z'$ and $z''$, which have the law of $z$; so $\{\min(r',r'')<\infty,\ \min(r',r'')\le\mu\}$ has probability at most $2(n-2)e$. Hence $|\E\bar u_i(T_1^z,T_2^z)-\E\bar u_i(T_1^0,T_2^0)|\le(n-2)e$ and $|\int\bar u_i\,d(\nu_1\otimes\nu_2)-\E\bar u_i(T_1^0,T_2^0)|\le2(n-2)e$. So neither player 1 nor player 2 can gain more than $e+3(n-2)e=(3n-5)e$ in the pair $(\nu_1,\nu_2)$. By Lemma~\ref{red} there are strategies of the two-player game with these laws, and by Theorem~\ref{general} they are not a $10^{-4}$-equilibrium. So $(3n-5)e>10^{-4}$.
+\end{proof}
+
+\begin{proposition}[alternating moves, one hidden move]\label{alt}
+Let time run through $0,1,2,\dots$. Player 1 moves at even times: at time $0$ he chooses between ``stay'' and $H$, and at time $2k$ $(k\ge1)$ between ``stay'', $b_k$ and $c_k$. Player 2 moves at odd times: at time $2k-1$ he chooses between ``stay'' and $s_k$. The mover at time $n$ knows all moves at times $\le n-2$, so only the last move is hidden from him. Only the first departure of each player counts. The payoffs are $(1,1)$ if nobody leaves, $(4,0)$ if only player 2 leaves, and
+\[\begin{array}{c|cccc} & s_j,\ j<k & s_k & s_{k+1} & s_j,\ j>k+1,\text{ or never}\\ \hline
+b_k & (4,0) & (10,0) & (-1,4) & (-1,1)\\ c_k & (4,0) & (4,4) & (8,1) & (0,1)\end{array}\qquad
+\begin{array}{c|cc}&s_1&\text{else}\\ \hline H&(3,4)&(3,1)\end{array}\]
+This game has no $10^{-4}$-equilibrium in payoffs normalized as before.
+\end{proposition}
+\begin{proof}
+At time $n$ the mover knows all moves at times $\le n-2$, among them all his own. So the game has perfect recall, and two plays that first differ at time $r$ are distinguished by the mover at every time $n\ge r+2$. Let $u(\alpha,\beta)$ be the payoffs when player~1's first departure is $\alpha$ and player~2's is $\beta$. The two players move at times of different parity, and the table gives
+\begin{align*}
+u(\alpha,\beta)&=u(\alpha,\infty)&&\text{if $\beta$ is at least $2$ times later than $\alpha$},\\
+u(\alpha,\beta)&=u(\infty,\beta)&&\text{if $\alpha$ is at least $2$ times later than $\beta$}.
+\end{align*}
+This is \eqref{corner} with times in place of stages. At a time $\le m+1$ the mover knows only moves at times $\le m-1$, so the proof of Lemma~\ref{red} applies, with $\tau_1$ now recording also which of $b_k,c_k$ is chosen.
+
+Let $y_k$ be the probability of $s_k$. Against a law of player 2, player 1's payoffs are those of Section~\ref{sec:game} (both copies of $s_k$ give him the same payoff there), so \eqref{R} is unchanged. For player 2, \eqref{Q} becomes $Q(s_k)=3b_{k-1}+3c_k-L_k$ and $Q(\infty)=m_1$. This implies \eqref{ub2} and \eqref{ss}, and these, with $V'\ge m_1$, are all that the proof of Theorem~\ref{general} uses about player 2.
+\end{proof}
+
+\begin{remark}[continuous payoffs]\label{cont}
+Let there be finitely many players with finite action sets, and let the monitoring be deterministic with perfect recall. If all payoffs are continuous, an $\eps$-equilibrium exists for every $\eps>0$. The space of plays is compact, so for some $n$ every payoff varies by at most $\eps/2$ once the first $n$ stages are fixed. Let everybody play a fixed action after stage $n$. The first $n$ stages then form a finite game with perfect recall, which has an equilibrium in behavioral strategies. A deviation after stage $n$ changes a payoff by at most $\eps/2$, so this equilibrium is an $\eps$-equilibrium of the whole game.
+\end{remark}
+
+\begin{remark}[size of the obstruction]
+The lower bound $10^{-4}$ is not claimed to be sharp. Proposition~\ref{rational} gives the upper bound $81/167936$. We do not know the exact value.
+\end{remark}
+
+\section{A counterexample with lower-semicontinuous payoffs}\label{sec:three}
+The following construction is independent of the preceding two-player timing game. Its terminal reward table is that of \citet[Example~2]{FTV}, but it asks each waiting player for its response only at the date after the first quit. All actions are eventually disclosed. Payoffs are in the units of that table, with values in $[0,3]$. The normalized payoffs are $u_i/3\in[0,1]$.
+\begin{theorem}[Lower-semicontinuous counterexample]\label{thm:three}
+There is a three-player infinite binary-action game with perfect recall and deterministic eventual perfect monitoring such that every independent behavioral strategy profile permits a unilateral gain strictly above $10^{-6}$ in the units of the table below. Each payoff takes values in $\{0,\tfrac12,1,3\}$ and is lower semicontinuous. The joint action of date $t$ is known to every player before the choices of date $t+2$; its maximum (the logical OR of the three bits) and the player's own bit are known before the choices of date $t+1$. For the normalized payoffs there is no $(3\cdot10^6)^{-1}$-equilibrium.
+\end{theorem}
+The proof occupies the next four subsections. The table is that of the absorbing game in \citet[Example~2]{FTV}, and the outline of the argument (some player must earn a high payoff, and no player can) follows \citet[Theorem~10]{FTV}. What is added here is the implementation with eventual perfect monitoring, the reduction in Section~\ref{sec:three-reduction}, the explicit numerical bound and the finite consistency results below. The aggregate signal in this example is a deterministic function of actions, not an independent public randomizing device.
+
+\subsection{Actions, observations and payments}\label{sec:three-model}
+At every date $t=0,1,\ldots$, each player $i\in\{1,2,3\}$ simultaneously chooses a bit $x_{it}$. Put $x_t=(x_{1t},x_{2t},x_{3t})$ and $s_t=\max_i x_{it}$. Before choosing at $t$, player $i$ sees exactly
+\[
+       \big((x_{ir})_{r<t},\ (s_r)_{r<t},\ (x_r)_{0\le r\le t-2}\big).
+\]
+An empty list gives no data. Equality of these tuples partitions all length-$t$ histories deterministically, even after payoffs are settled. Truncation recovers every earlier tuple and the first list records every own action, proving perfect recall. Two plays differing at date $k$ give distinct tuples for every player at every $t\ge k+2$. This proves eventual perfect monitoring. The bit $s_t$ is a deterministic function of play. There is no external random device.
+
+\lead{Payment at the first stop}
+Let $T=\inf\{t:s_t=1\}$ with $\inf\varnothing=\infty$. If $T=\infty$, all earn zero. Otherwise form the word $W$ in player order. A player with $x_{iT}=1$ has letter $Q$. A player with $x_{iT}=0$ has letter $A$ if $x_{i,T+1}=0$, and $B$ if $x_{i,T+1}=1$. Ignore all other bits for payment.
+\begin{center}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}cclcc@{}}
+\toprule
+\strong{Word}&\strong{Payoffs}&&\strong{Word}&\strong{Payoffs}\\\midrule
+$\mathsf{QAA}$ & $(1,3,0)$ && $\mathsf{QQA}$ & $(1,0,3)$\\
+$\mathsf{QAB}$ & $(0,3,1/2)$ &\hspace{2.1em}& $\mathsf{QQB}$ & $(1,1,1)$\\
+$\mathsf{QBA}$ & $(1,1,3)$ && $\mathsf{QQQ}$ & $(1,1,1)$\\
+$\mathsf{QBB}$ & $(1,1,1)$ && & \\\bottomrule
+\end{tabular}
+\end{center}
+Rotate letters and payoffs together. For instance $\mathsf{AQA}$ pays $(0,1,3)$. The six nonconstant rows give three words each, and $\mathsf{QQQ}$ gives one. These exhaust the $3^3-2^3=19$ words with a $Q$. On the open set $\{T=t\}$ the payoff depends only on the first $t+2$ profiles, so it is continuous at every play with $T<\infty$. The only other play is the all-zero play, where every payoff is $0$, its minimum, so lower semicontinuity holds there as well. Thus all payoffs are lower semicontinuous in the product topology and hence Borel.
+
+\subsection{All behavioral strategies reduce to lists}\label{sec:three-reduction}
+For a profile $\sigma$ write $U_i=\EE_\sigma u_i$. The regret of $i$ is the supremum of $\EE_{\tau_i,\sigma_{-i}}u_i-U_i$ over all behavioral deviations. A $\delta$-equilibrium has every regret at most $\delta$. Each behavioral strategy assigns a distribution at each information cell, with independent private draws. There is no common random seed.
+
+\lead{The two decisions at a live date}
+If $T\ge t$, the physical prefix before date $t$ consists entirely of zeros. Write $q_i(t)$ for the probability of a one at that prefix. If $i$ chooses zero and someone else chooses one, the tuple at $t+1$ tells $i$ only that at least one opponent quit at $t$. All three possible nonempty opposing sets give exactly the same observation. Write $r_i(t)$ for the probability of choosing zero in this response cell. Both rows exist even if they are reached with probability zero.
+
+Use an auxiliary list of distributions on $Q,A,B$, one per player and date, with
+\[
+    p_i(t,Q)=q_i(t),\quad
+    p_i(t,A)=a_i(t)=(1-q_i(t))r_i(t),\quad
+    p_i(t,B)=b_i(t)=(1-q_i(t))(1-r_i(t)).
+\]
+At each live date sample the three letters independently from the lists. If there is no $Q$, discard the letters and proceed to the next date. Otherwise pay the word. The auxiliary $A,B$ draws on a date without a quit are never observed or used.
+
+For any word $w$ containing a $Q$, conditional on reaching the live date its probability of terminating play there is $\prod_i p_i(t,w_i)$. Indeed the quit bits are independent. Given those bits the waiting players use fresh independent draws at the indicated cells, with the same $r_i(t)$ for every compatible quitting set. The probability of continuing is $\prod_i(1-q_i(t))$. Conditioning instead on a stop need not preserve independence. Multiplication through time gives the exact joint law of $T,W$, including the probability of never stopping.
+
+Conversely any list is implemented using $q_i$ and $r_i=a_i/(1-q_i)$ when $q_i<1$, with any $r_i$ otherwise. A live decision at $t+1$ and a response to a stop at $t$ lie in distinct cells, separated by $s_t$. All remaining rows are immaterial. The transformation is player by player, so it preserves every unilateral comparison, even when a deviation reaches a previously unused row. It makes no stationarity or memory assumption.
+
+\lead{The cost of using suboptimal actions}
+Assume $\sigma$ is a $\delta$-equilibrium. Let $S_t=\Pr(T\ge t)$ and write $U_i(t),R_i(t)$ for the prescribed payoff and best-response supremum from a fresh live date $t$ against the given tails. They are defined even at $S_t=0$. For $S_t>0$, following play until that live date and then changing the tail gives
+\[
+                 0\le R_i(t)-U_i(t)\le\delta/S_t. \tag{F1}\label{eq:ftv1}
+\]
+This substitution leaves any response at $t$ to a stop at $t-1$ unchanged. Let $G_i(t,d)$ be the payoff from letter $d$ against the opponents at $t$, crediting $R_i(t+1)$ if nobody quits. Then $R_i(t)=\max_d G_i(t,d)$ by using an arbitrarily near-optimal continuation. For every finite $N$,
+\[
+ \sum_{t=0}^N S_t\sum_d p_i(t,d)\big[R_i(t)-G_i(t,d)\big]\le\delta. \tag{F2}\label{eq:ftv2}
+\]
+Indeed the left side telescopes to $R_i(0)-\EE[u_i\one_{\{T\le N\}}]-S_{N+1}R_i(N+1)$, which is at most $R_i(0)-U_i(0)$. All summands are nonnegative, so we may retain any subset. No attainment of an infinite best response is required.
+\subsection{A quantitative obstruction}\label{sec:three-obstruction}
+Allow either infinitely many live dates or just $0,\dots,n-1$ with zero payment if no quit occurs there. Retain the response date even for a last-date quit. Write $D$ for the event of no paid stop. Put $S_n=\Pr(D)$ in the finite game and set $U_i(n)=R_i(n)=0$. Formulas \eqref{eq:ftv1}--\eqref{eq:ftv2} hold up to the last opportunity.
+
+\begin{lemma}[Finite and infinite stopping obstruction]\label{lem:finiteftv} In either game it is impossible to have both maximum regret at most $\eps=10^{-6}$ and $\Pr(D)\le 2\eps$.\end{lemma}
+
+In the infinite game the second condition follows from the first. Suppose the maximum regret is at most $\eps$. With cyclic indices the table gives $G_i(t,Q)=1-a_{i+1}(t)(1-a_{i-1}(t))$. If $a_j(t)\ge1/2$ take $i=j+1$, otherwise take any $i$. Following the profile and quitting if live at $t$ gains at least $S_t/2-3\Pr(t\le T<\infty)$ for that player. The bound $\eps$ applies at each date even if the player varies. Pass to the limit to get $\Pr(D)\le 2\eps$.
+
+\lead{A lower bound for all three players}
+In any fresh game with maximum regret at most $\delta\le .001$ and $\Pr(D)\le 2\delta$ we claim $U_i\ge .01$ for each $i$. Here and below decimals are exact. Suppose $U_1<.01$. Always waiting with answer $B$ earns at least $1/2$ on every original paid stop involving an opposing quitter. Couple by sampling the other lists once per date for both experiments. Those stops occur at the same date since there was no earlier quit. Their mass is thus at most $2(U_1+\delta)$. A sole quit by 1 pays one except at $\mathsf{QAB}$. Consequently
+\[
+ \Pr(\mathsf{QAB})\ge 1-2\delta-2(U_1+\delta)-U_1>.966,\qquad
+ U_3\le .5+3(.034)=.602.
+\]
+Some opportunity satisfies $S_t\ge .8$ and $a_2(t)\ge .8$. Otherwise, up to the first $k$ with $S_k<.8$ (possibly $n$), the mass $S_t q_1(t)a_2(t)b_3(t)$ is at most $.8\Pr(T=t)$ for $t<k$. The resulting total is at most $.8(1-S_k)+S_k\le .96$. At the date found, player 3 can follow until then and quit if live, where $G_3(t,Q)=1-a_1(t)(1-a_2(t))\ge a_2(t)$, securing at least $S_t a_2(t)\ge .64$ overall. This contradicts the regret bound. Rotate the argument.
+
+\lead{A weighted sum of unilateral deviations}
+For each paid word let $f$ sum the three separate gains from changing every $B$ response to $A$. Let $g$ sum lower bounds for always waiting with answer $A$. To compute $g$, replace each player's letter separately by $A$ and subtract that player's old reward, charging zero if a sole quit disappears. This is valid by the same coupling and nonnegativity. Both comparisons give zero on $D$. In particular $\EE f,\EE g\le3\delta$.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Word up to rotation & QAA & QAB & QBA & QBB & QQA & QQB & QQQ\\\midrule
+$w=\sum_i u_i$ & 4 & 3.5 & 5 & 3 & 4 & 3 & 3\\
+$f$ & 0 & $-.5$ & 2 & 4 & 0 & 2 & 0\\
+$g$ & $-1$ & $-.5$ & 1 & 3 & 2 & 6 & 6\\
+$55w+3f+4g$ & 216 & 189 & 285 & 189 & 228 & 195 & 189\\\bottomrule
+\end{tabular}
+\end{center}
+Thus $55\sum_i U_i\ge 189(1-2\delta)-21\delta>165(1.14)$. Someone earns more than $1.14$.
+
+\subsection{Why the high payoff is impossible}\label{sec:three-gap}
+Assume both conditions in the lemma. Rotate so $U_3(0)>1.14$. Let $k$ be the first date with $S_k<.001$ or $U_3(k)<1.07$. Such a date exists by the bound on $\Pr(D)$, with $k\le n$ for a finite game. For $t<k$ the fresh tail has regret at most $\delta_t=\eps/S_t\le .001$ by \eqref{eq:ftv1}, and its event $D$ has probability at most $2\delta_t$. Thus $R_2(t)\ge U_2(t)\ge .01$ by Section~\ref{sec:three-obstruction}.
+
+Let $H$ consist of $t<k$ with positive stopping mass and $\EE[u_3\mid T=t]\ge1.07$. Write $P(F)=\Pr(T\in H,W\in F)$ and $h=\Pr(T\in H)$. Before $k$ stops outside $H$ give at most $1.07$ on average. The tail gives at most $1.07 S_k+.003$ in initial units, using either condition at $k$. Hence
+\[
+  1.14<U_3(0)\le 1.07+1.93h+.003,\qquad h>.034. \tag{F3}\label{eq:ftv3}
+\]
+
+\lead{Charging both inferior letters to the same regret bound}
+At every $t\in H$ we have $R_3(t)\ge1.07$, while quitting gives at most one. Both $Q$ and $B$ give at most one on a stop. Therefore letter $A$ must have positive conditional probability on the stop and must earn at least $1.07$ on average there. In particular an opponent quits with positive probability at $t$.
+
+Let $d_t$ be the probability of an opposing quit at that fresh date. For either waiting letter a stop means exactly such a quit. The conditional distribution of opposing letters given an opposing quit is unchanged when the waiting letter is forced, including a letter of zero prescribed probability. Both waiting letters have identical continuation credit if nobody quits. Thus
+\[
+ R_3(t)-G_3(t,Q)\ge .07,\qquad
+ R_3(t)-G_3(t,B)\ge G_3(t,A)-G_3(t,B)\ge .07 d_t .
+\]
+Retain the two terms together in \eqref{eq:ftv2}. Their combined contribution is at least $.07 E$, where
+\[
+ E=P(W_3\ne A)=\sum_{t\in H}S_t\big(q_3(t)+b_3(t)d_t\big)\le 15\eps. \tag{F4}\label{eq:ftv4}
+\]
+
+\lead{Accounting for every remaining word}
+The following switches use a fixed set $H$ of dates computed from the profile. Each changes a response only and leaves the stopping hazards unchanged.
+
+\strong{Player 1.} If $W_3=A$, the only stop with $W_1=A$ is $\mathsf{AQA}$. Switching $A$ to $B$ there gains $1/2$. On stops in $H$ with $W_3\ne A$, which have mass $E$, the loss is at most three. Thus $X=P(\mathsf{AQA})\le 2(\eps+3E)\le92\eps$.
+
+\strong{Player 2.} With $W_3=A$, a quit by 2 pays zero except at $\mathsf{AQA}$. It always pays at most one. Retaining its quit terms in \eqref{eq:ftv2} gives
+\[
+ .01 P(W_2=Q)\le\eps+X+E\le108\eps.
+\]
+Switching $B$ to $A$ on $H$ gains two at $\mathsf{QBA}$, the only stop with $W_2=B,W_3=A$. Thus $Y=P(\mathsf{QBA})\le(\eps+3E)/2\le23\eps$.
+
+The remaining word $\mathsf{QAA}$ pays player 3 zero. Equations \eqref{eq:ftv3}--\eqref{eq:ftv4} therefore imply
+\[
+ .03638<1.07h\le\EE[u_3\one_{\{T\in H\}}]\le 3(15+10800+23)\eps=.032514 .
+\]
+This proves the lemma and Theorem~\ref{thm:three}. A supremum strictly above $\eps$ yields an actual admissible deviation gaining more than $\eps$.\Endproof
+\section{Only individual actions need be disclosed}\label{sec:reporter}
+\begin{theorem}[Pairwise-disclosure counterexample]\label{thm:reporter} 
+There is a four-player game with binary actions, perfect recall, deterministic eventual perfect monitoring and bounded Borel payoffs in which each player observes only the individual actions of the others, with fixed pairwise delays of one or three dates, and receives no aggregate signal. Every independent behavioral profile permits a unilateral gain strictly above $1/4{,}000{,}000$, where the first three payoffs are in the units of the table and the fourth lies in $[0,1]$. After the first three payoffs are divided by three, all payoffs lie in $[0,1]$ and there is no $(12\cdot10^6)^{-1}$-equilibrium.
+\end{theorem}
+
+\begin{proof}
+We first describe the game.
+
+\lead{Actions, partitions and payments}
+Call players 1--3 the original players. Player 4 is a reporter. Everyone chooses a bit at every date, simultaneously. For distinct players $i,j$ set $d_{ij}=1$ if either is 4 and $d_{ij}=3$ otherwise. At date $t$, player $i$ sees all own earlier actions and, for each $j\ne i$, precisely the bits of $j$ at dates $r\le t-d_{ij}$. There are no other observations. Equality of these data defines deterministic partitions for all histories. Each list can be truncated to recover all earlier lists and own actions. A discrepancy at date $k$ is known by $k+3$ and remains known.
+
+Define $s_t,T$ from the original players' bits alone as in Section~\ref{sec:three-model}. Denote the reporter's bit by $z_t$. Reporting is correct if $z_0=0$ at date zero and $z_t=s_{t-1}$ at each date $1\le t\le T+1$, with the rule continuing forever if $T=\infty$. Later reporter bits are irrelevant. If any required report is wrong, each original player gets 3 and the reporter gets 0. Otherwise the reporter gets 1. With correct reports the original players get zero if $T=\infty$, and otherwise the table in Section~\ref{sec:three-model} using quits at $T$ and responses at $T+2$ instead of $T+1$. Original players' bits at $T+1$ have no direct effect on payment. Error is a countable union of cylinder events. For each finite $T$, both required correctness and the word are finite-prefix events, and perpetual play with correct reports is closed. These are bounded finite-valued Borel payoffs. The payoffs of the three original players are lower semicontinuous: they are locally constant except at the all-zero play with correct reports, where they attain their minimum $0$. The reporter's payoff is the indicator of a closed set. It is upper but not lower semicontinuous, so the lower-semicontinuity statement of Theorem~\ref{thm:three} is not claimed for this game.
+
+\lead{When the reporter is truthful}
+The reporter can see the needed triple in time. Fix it to report correctly at every date. At a live date $t$ all prior bits are zeros. Extract quit probabilities at this unique prefix. On $T=t$ a waiting player at $t+1$ knows its own zero and has seen reports only through $z_t=0$. Its information is exactly that at a fresh live date $t+1$. Its intervening bit is a private independent draw. At $t+2$ it sees $z_{t+1}=1$ but sees the other original players' bits only through $t-1$.
+
+Average its probability of answering $A$ at $t+2$ over its own intervening bit. This gives one number $r_i(t)$ independent of which opponents quit. Conditional on each fixed quit vector, those intervening draws are independent across the waiting players and invisible to one another. Thus their responses factor. Section~\ref{sec:three-reduction} applies, with this averaged $r_i(t)$. Conversely a deviator can implement any list by ignoring the intervening bit when answering. A response is distinguished from a live choice by the first positive report. No other original player sees the intervening bit before payment, and any further report is irrelevant. Opposing lists are unchanged. Complete unused rows arbitrarily. This proves the equivalence for all deviations by original players against truth.
+
+\lead{Report errors cannot support an equilibrium}
+If the four-player profile has regret at most $\delta$, the probability of any required error is at most $\delta$, since truth secures one. Replace only the reporter by truth. Couple plays up to the first wrong required report. Each original player's prescribed expectation changes by at most $3\delta$. For any deviation by such a player, couple again under that deviation. An error gives the actual deviator the maximum 3. Without error the two payments agree. Thus the actual expectation is at least the one against truth. This comparison needs no error bound under deviation. The lists under truth therefore have regret at most $4\delta$. Taking $\delta=1/4{,}000{,}000$ contradicts Theorem~\ref{thm:three}.
+\end{proof}
+
+\section{Finite stopping tests cannot be made consistent}\label{sec:finitecap}
+We show that a natural family of finite-horizon tests, each of which can be passed, cannot be passed at all horizons by one profile. We use the units of the table. For a profile $\sigma$ of law $\mu$, take a reached private cell $I$ of player $i$ at date $t$. Let $\mu(\cdot\mid I)$ be the conditional law under $\sigma$ of the physical history before date $t$ given $I$. For $j\ge t$ put
+\[
+ m_i^j(I)=\inf_{\tau_{-i}}\ \sup_{\tau_i}\ \EE\big[u_i\mid I;\tau_i,\tau_{-i}\big],
+\]
+where the history before $t$ is drawn from $\mu(\cdot\mid I)$, play from $t$ on follows $(\tau_i,\tau_{-i})$, the infimum is over profiles of independent behavioral strategies of the opponents that agree with $\sigma_{-i}$ at all dates below $j$, and the supremum is over all behavioral strategies of $i$. Put
+\[
+ B_i(I)=m_i^{t+2}(I),\qquad Y_i(I)=\EE_\sigma[u_i\mid I].
+\]
+All actions through $t$ are disclosed by $t+2$. Hence $B_i(I)$ freezes the opponents' behavior at dates $t$ and $t+1$ only.
+
+\lead{Definition of the test}
+At horizon $N$ split a unit mass among players at their roots with weights $\alpha_i$. At any private cell stop any portion for $B_i$. Send the rest down supported own actions $d$, at most $K\mu(I)\sigma_i(d\mid I)$ per action. Each such flow splits among the next private cells according to the original conditional transition given $I,d$. Stop all mass at $N$, where $Y_i$ is also an available receipt. A mass stopped at $I$ earns $B_i(I)$ per unit, or at date $N$ the larger of $B_i(I)$ and $Y_i(I)$. Let $A_{K,N}(\sigma)$ be the supremum of total receipts minus $\sum_i\alpha_iU_i$ over all weights $\alpha_i\ge0$ with $\sum_i\alpha_i=1$ and all such stopping and routing plans, and put $A_K=\sup_N A_{K,N}$. Routing in proportion to $\sigma$ and stopping at $N$ shows $A_{K,N}\ge0$ for $K\ge1$. These are numerical quantities attached to a profile. No test choices or signals are added to the game.
+
+\begin{proposition}[Fixed-cap inconsistency]\label{prop:cap} For each finite $N$ one profile achieves $A_{K,j}=0$ for all $j\le N$ and all $K\ge1$. Yet every profile satisfies $A_K>10^{-6}-3/K$ for $K\ge 3{,}000{,}000$. In particular $A_{10^7}>7\cdot10^{-7}$.\end{proposition}
+
+\begin{proof}
+For the first claim wait through $N+1$ and quit together at $N+2$. Each reached cell through $N$ has $Y_i=1$. Opponents may complete the frozen rows by waiting forever, so a sole quitter gets at most one and $B_i\le1$. Every test follows the unique supported path and earns at most one. Waiting to take $Y_i$ attains one.
+
+\lead{A finite reply inside the cap}
+Fix any profile and let $L=\inf\{t:S_{t+1}<1/K\}$. For each finite $\ell\le L$ let $R_i^{[\ell]}$ be the optimal payoff when paying only stops through $\ell$ inclusive. Then
+\[
+ A_{K,\ell}(\sigma)\ \ge\ R_i^{[\ell]}-U_i. \tag{F5}\label{eq:ftv5}
+\]
+Use unit mass on $i$ and an optimal pure finite list from backward recursion. Stop at a planned quit, a reached response, or the last live date $\ell$. At a quit the floor covers the reward since opponents' responses are frozen. At a response it covers the best answer, since the posterior is exactly that of an opposing quit after waiting at the unique live prefix. At $\ell$ it also covers waiting and answering, with zero credited if there is no quit, by nonnegativity. Even unsupported choices can be used inside the floor. Before these stops send mass only on live waiting edges. The probabilities under $\sigma$ of these edges, $S_t(1-q_i(t))\ge S_{t+1}\ge1/K$ for $t<\ell$, give capacity at least one. Their conditional transitions are precisely the required splits into a live cell and a response. This proves \eqref{eq:ftv5}.
+
+If $L=\infty$, take the limit for each fixed deviation by monotone convergence and then the supremum. Theorem~\ref{thm:three} applies. Otherwise let $U_i^{[L]}$ be the payoff of $\sigma$ when only stops through $L$ are paid. Then $U_i-U_i^{[L]}\le3S_{L+1}<3/K$, and the truncated game with live dates $0,\dots,L$ has $\Pr(D)=S_{L+1}<1/K\le2\cdot10^{-6}$. If $A_K\le10^{-6}-3/K$, then \eqref{eq:ftv5} with $\ell=L$ gives, for every $i$,
+\[
+ R_i^{[L]}-U_i^{[L]}\le A_K+(U_i-U_i^{[L]})<10^{-6},
+\]
+which contradicts Lemma~\ref{lem:finiteftv} with $n=L+1$.
+\end{proof}
+
+\section{Joint payment bins at positive tolerance}\label{sec:jointbins}
+In this section we normalize by using $v_i=u_i/3$ and measuring floors and slack in these units. Let $M$ be a multiple of $6$. Every value of $v=(v_1,v_2,v_3)$ then lies on the grid $\{0,1/M,\dots,1\}^3$. For a grid point $b=(b_1,b_2,b_3)$ the \emph{payment bin} of $b$ is the Borel set $\{\omega\in\Omega: v(\omega)=b\}$, where $\Omega$ is the space of plays. For each $b$ take any closed set $F_b\subseteq\Omega\times\mathbb N^{\mathbb N}$ whose projection to $\Omega$ is that bin. The second coordinate is called a witness. One concrete choice records the stop date in the first witness coordinate on finite stops, with other coordinates zero. The bin $b=(0,0,0)$ contains only the all-zero play, since every word in the table pays somebody; it is given the zero witness. These sets are closed since a converging sequence of witnesses has eventually constant first coordinate.
+
+\lead{Finite test and branch}
+At depth $t$ choose behavioral rows through $t-1$ with prefix law $\mu$, and bounds $r(k,j)$ for $1\le k\le t$, $0\le j<t$. For each index $k$, called a \emph{tag}, assign mass $2^{-k}$ among bins and length-$t$ prefixes $(h,z)$ extendible in $F_b$, with $z_j\le r(k,j)$. Require total projected mass at each physical prefix to be at most $\mu$. Let $C_i$ be the measure on length-$t$ physical prefixes obtained by projecting these masses, with the mass in bin $b$ multiplied by $b_i$, and call $C_i(\Omega)$ the credit of player $i$. Require measures $C_i\le\nu_i\le\mu$ with
+\[
+ \nu_i(I,d)=\sigma_i(d\mid I)\nu_i(I),\qquad
+ \nu_i(I)\ge\mu(I)m_i^j(I),\qquad
+ \nu_i(\Omega)\le C_i(\Omega)+2^{-t}+a .
+\]
+Use the first equation before $t$, and the floors for dates $s$ of $I$ with $s\le j\le t$, taking zero right side at null cells. A branch fixes one infinite array of bounds permitting solutions at every depth. The other variables may be chosen afresh.
+
+\begin{proposition}[Joint payment bins]\label{prop:jointbins}
+\begin{enumerate}[label=(\alph*),nosep]
+\item At $a=0$ the test has a solution at every depth $t$, for every choice of the closed sets $F_b$.
+\item For $0\le a\le1/3{,}000{,}000$ no infinite array of bounds $r$ permits solutions at every depth, again for every choice of the $F_b$.
+\item Let the $F_b$ be the sets that record the stop date. If $t\ge24$, $0\le a\le2\cdot10^{-7}$ and the test at depth $t$ has a solution with bounds $r$, then $r(k,0)\ge t-2$ for some $k\le24$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+We prove the three parts in turn.
+
+\lead{Part (a): each depth passes at $a=0$}
+Play only zeros through the prefix, even off path. Opponents can extend with zeros, so on reached cells the floors are at most $1/3$. Use $\nu_i=\mu/3$. Take a physical extension with a joint first quit at $t+1$ and any witness for it at every tag, choosing bounds accordingly. Then $C_i=(1-2^{-t})\mu/3$, as required.
+
+\lead{Part (b): no branch for $0\le a\le 1/3{,}000{,}000$}
+On a branch extract a diagonal subsequence of the profiles, root masses and all fixed finite marginals for each tag and bin. Each tag's coordinate bounds give a compact product of finite sets. The marginal limits define measures supported on the closed sets $F_b$, since every excluded cylinder has zero limiting mass. On each physical cylinder every finite projected sum is dominated by the limiting profile law by continuity. The full sum has mass one and hence equals that law. The credit totals converge to $\EE_\sigma v_i$ because tags beyond $k$ weigh only $2^{-k}$. For every fixed $j$ and deviation the root floor covers its expected payment on $T+1<j$, continuous in the frozen rows. Pass to the subsequence limit and then let $j$ increase. Monotone convergence gives regret at most $a$ for every player, contradicting Theorem~\ref{thm:three}.
+
+\lead{Part (c): an explicit rate for the sets that record the stop date}
+If $t\ge24$ and $a\le2\cdot10^{-7}$, some $r(k,0)$ for $k\le24$ must be at least $t-2$. Otherwise set $n=t-2$ and $\beta=a+2^{-24}+2^{-t}$. Credits are at most the expected normalized payment on $T<n$ plus $2^{-24}$. The root floor $m_i^t$ covers every reply truncated to $T<n$, so truncated regret in table units is at most $3\beta$. It also covers following until $n$ and then quitting, worth at least $S_n/6$ extra in normalized units for some player by Section~\ref{sec:three-obstruction}. The answer at $n+1$ is frozen. Thus $S_n\le6\beta$. Since $3\beta<9.6\cdot10^{-7}$ and $S_n\le6\beta<2\cdot10^{-6}$, this contradicts Lemma~\ref{lem:finiteftv}.
+\end{proof}
+
+\section{Comparison of the monitoring and regularity assumptions}\label{sec:three-scope}
+\lead{Immediate public observation changes the answer for this game}
+If the full action profile is known at the next date, have everyone wait while live. After a sole quit by $i$, the successor answers $A$ and the predecessor $B$. A unilateral deviation that ever stops must make that player the sole first quitter. The $\mathsf{QAB}$ row pays the deviator zero. Waiting forever thus gives an exact equilibrium. In Section~\ref{sec:three-model} those two response instructions would sometimes conflict at a single information cell.
+
+Indeed, suppose everyone waits on every live date. Let $r_j$ be the probability that $j$ answers $A$ to a stop at date $0$. A sole quitter $i$ at date $0$ gets zero with probability $r_{i+1}(1-r_{i-1})$, and these three probabilities have product
+\[
+ \prod_i r_{i+1}(1-r_{i-1})=\prod_j r_j(1-r_j)\le 1/64.
+\]
+Some sole quitter therefore earns at least $3/4$ in expectation. This observation explains the conflict on the waiting path. The quantitative proof in Sections~\ref{sec:three-reduction}--\ref{sec:three-gap} also excludes all randomized alternatives.
+
+\lead{What is inherited from the literature}
+The table and the basic high-payoff obstruction come from Example~2 and Theorem~10 of \citet{FTV}. In that example the two continuation actions can differ without another player ever learning the difference. The present implementation defers the response choice to the first date on which it matters. The response bit is chosen only after a stop, and it is disclosed like every other action. Section~\ref{sec:three-reduction} proves the required law and incentive equivalence from first principles.
+
+Theorem~1.3 of \citet{Shmaya} concerns a two-player zero-sum winning event. Our results concern general-sum games and have no negative implication for that theorem. \citet{Yin} uses public action histories before the next decision. The first-stop signal here gives only a maximum, and the four-player variant discloses some individual actions too late. No equilibrium existence result from these works is used in the proof.
+
+\lead{Relation between the examples}
+The pairwise-disclosure game uses a fourth player who has an incentive to report, whereas the two-player game of Section~\ref{sec:game} uses neither an aggregate signal nor an auxiliary player. The payoffs of the two-player example are not lower semicontinuous at the perpetual waiting play. The three-player theorem shows that lower semicontinuity does not guarantee approximate equilibria in multiplayer games with deterministic eventual perfect monitoring. We do not know whether there is a two-player example with lower-semicontinuous payoffs.
+
+\section{How this work was carried out}\label{sec:how}
+
+{\sloppy The modeling work in this text was carried out by the author with the use of three AI systems,
+\mbox{Astra~6.3} (OpenAI), and \mbox{Claude Fable~5.2} and \mbox{Claude Opus~5.6} (Anthropic), along with his own AI modeling tool,
+Economic Modeling Studio (``The Studio''), \url{https://github.com/tatashbar/Economic-Modeling-Studio}, under
+the author's direction and step-by-step guidance. The author chose the problem, directed the work at each
+stage, decided which results to pursue and set the standards of verification. Under that direction the
+results, their proofs, the programs, the Coq files and the first version of the text were obtained with Astra. Separate checks were then made with
+\mbox{Claude Fable~5.2} and \mbox{Claude Opus~5.6}. The text was read completely in six parts, each by one reader, as a referee would read it. No numbered statement was found to be false. The readings led to corrections. Hypotheses that the first version left out were added to Theorem~\ref{thm:reporter} and Remark~\ref{cont}. The results on joint payment bins were stated as Proposition~\ref{prop:jointbins}, and the floor and the test of Section~\ref{sec:finitecap} were given as formulas. The bound of Proposition~\ref{nplayers} now includes its end point. The proofs of Lemma~\ref{red} and Propositions~\ref{rational}, \ref{coin}, \ref{alt} and~\ref{prop:cap}, and the appendix, were written out in more detail. A sentence of the informal account and the description of Proposition~\ref{cut} in the introduction were corrected, and the credits to \citet{FTV} and \citet{Shmaya} were completed. The programs were read and run again and reproduced the stored output. They check finite cases only. The Coq files for Theorem~\ref{general} were compiled again with Coq 8.20.1 on 25 December 2026 and passed \texttt{coqchk}; the main theorem depends only on three standard-library axioms, \prog{sig_not_dec} and \prog{sig_forall_dec} (classical real numbers) and \prog{functional_extensionality_dep}.
+The author has read the statements of the results and followed the overall structure of the proofs, but
+has not checked every argument line by line. The author is responsible for the content and for any errors. The results have not yet been peer
+reviewed.\par}
+
+\textbf{Status of the claims:} Proved in the text: Theorems~\ref{main}, \ref{general}, \ref{thm:three} and~\ref{thm:reporter}, Lemmas~\ref{red} and~\ref{lem:finiteftv}, Propositions~\ref{rational} to~\ref{alt}, \ref{prop:cap} and~\ref{prop:jointbins}, Remark~\ref{cont}, and the values in Appendix~\ref{sec:solanexercise}. Theorem~\ref{general} also has a formalization in Coq, for every fixed delay $d\ge2$ and for every monitoring with delay at least two, with deviations ranging over all behavioral strategies. It covers the payoff table, the payoff formula of Lemma~\ref{red}, the inequalities and the three cases, and, for fixed delays, perfect recall and eventual perfect monitoring. So the nonexistence and monitoring parts of Theorem~\ref{main} are formalized. The game payoff is defined there as the limit of the expected payoffs over the first $m$ stages. The following is proved only in the text: that this limit is the integral over infinite plays; that every law on the dates comes from a strategy, which the formal proof does not need; that the payoffs are Borel, take finitely many values and are continuous except at one play; and all other results, among them the upper bound $81/167936$ and the results for three and more players. The programs check finite cases of the formulas, the constants and the reductions in exact arithmetic; no statement rests on them alone. Taken from earlier work: the payoff table of Section~\ref{sec:three} and the outline of the argument there are those of \citet{FTV}; their theorem is not used in the proof. Not known: the exact value of $\rho$, and whether there is a two-player example with lower-semicontinuous payoffs.
+
+\textbf{Earlier work:} The notion of eventual perfect monitoring, the determinacy theorem for Borel winning sets and the question for general payoffs are due to \citet{Shmaya}, and \citet{ArieliLevy} treat stochastic monitoring. The theorem that zero-sum games with eventual perfect monitoring have a value for every bounded Borel payoff is from \citet{Atashbar}, where the question answered here, whether approximate equilibria always exist, was left open. The three-player table and the nonexistence theorems for games with unobserved actions, with three players and with two, are due to \citet{FTV}. The two-player example in that article has permanently hidden actions; what is added here is that every action is disclosed after a fixed delay. \citet{Bae} states that a two-player stopping game with one private signal, drawn by nature at the start and known to the other player two stages later, can have no approximate equilibrium; here there is no move of nature, and only actions are hidden. The game of Appendix~\ref{sec:solanexercise} is from \citet{SolanBook}, who asks the reader to bound its values; the exact values are computed here. The example without a value under eventual monitoring of the payoff is due to \citet{Shmaya}, after \citet{RSV}.
+What this paper adds: the two-player game with a fixed delay and the proof that it has no $10^{-4}$-equilibrium, with an explicit upper bound for the smallest regret and the conditions that restore an equilibrium; the versions with more players, with alternating moves and with perturbed payoffs; the three-player game with eventual perfect monitoring and lower-semicontinuous payoffs, with an explicit bound; the four-player game with pairwise disclosure only; and the two results on finite tests.
+The following were read: \citet{Shmaya} in the arXiv version~2; \citet{FTV} in full; and Chapters~7 and~8 of \citet{SolanBook} in the author's preprint of September 2025, not in the printed book. \citet{ArieliLevy} was read in the author manuscript for \citet{Atashbar}. \citet{ShmayaSolan}, \citet{SimonTomkowicz} and \citet{SST} were consulted in the arXiv versions, and \citet{Yin} through its introduction. \citet{Bae} was seen only through its registered abstract, and its proofs were not reviewed. Known only through bibliographic records, abstracts or other works are \citet{BB}, \citet{LSV}, \citet{Levy} and \citet{RSV}.
+
+{\sloppy\textbf{Programs and formal files:} The folder \prog{replication} of the repository named on the first page contains seven small programs in Python~3. They use the standard library and exact fractions. The command \texttt{python3 -I replication/run\_all.py}, run from the repository root, runs them all and compares the result with the saved output \prog{replication/expected_output.txt}. \prog{two_player_identities.py} checks the formulas \eqref{corner} to \eqref{ss} on sample laws, the constants of the three cases, and the numbers in Propositions~\ref{perfect}, \ref{burst} and~\ref{coin}. \prog{two_player_reduction.py} checks Lemma~\ref{red} and the bounds of Proposition~\ref{nplayers} on finite game trees with random strategies. \prog{regret_upper_bound.py} checks Proposition~\ref{rational} for all pure dates. \prog{alternating_moves.py} and \prog{more_players.py} check the formulas and the reduction for Proposition~\ref{alt} and the pathwise claims in the proof of Proposition~\ref{nplayers}. \prog{three_player_table.py} checks the table inequalities and the constants for Theorem~\ref{thm:three}, and \prog{three_player_finite_tests.py} the constants for Theorem~\ref{thm:reporter} and Sections~\ref{sec:finitecap} and~\ref{sec:jointbins} and finite cases of the strategy reduction. The folder \prog{replication/coq} contains the Coq files.\par}
+
+\appendix
+\section{The stopping game of Exercise 7.6 of Solan (2025): exact values}\label{sec:solanexercise}
+This appendix computes the lower and upper values of the zero-sum game in \citet[Section~7.6, Exercise~6]{SolanBook}, where the reader is asked to show $\underline v<\frac38<\frac12\le\overline v$. The game is Solan's. It violates eventual perfect monitoring, so it lies outside the main theorems.
+
+Player I moves at the dates $0,2,4,\dots$ and player II at the dates $1,3,5,\dots$. Each move is \emph{continue} or \emph{stop}, and play goes on after a stop. Let $n_{\rm I},n_{\rm II}\in\{0,1,\dots\}\cup\{\infty\}$ be the dates of the first stops. Player I wins if $n_{\rm II}<n_{\rm I}<\infty$ or $n_{\rm I}<n_{\rm II}=\infty$. Both players have perfect recall. Player II never observes the move at date $0$, player I never observes the move at date $1$, and every later move is observed by the opponent at once. We call the moves at dates $\ge2$ \emph{visible}.
+
+\paragraph{The lower value is $1/3$.}
+Let player I choose with probability $\frac13$ each of the plans (i) stop at date $0$ and continue for ever after; (ii) continue at date $0$ and stop at date $2$; (iii) continue until player II makes a visible stop, then stop at the next date. Fix a pure strategy of player II. If it stops at date $1$, plan (ii) wins. Suppose it continues at date $1$. Under (i) and (iii) player II observes the same moves up to his first stop. If he stops at some date, plan (iii) wins, and if he never stops, plan (i) wins. So player I wins with probability at least $\frac13$.
+
+Now fix a strategy of player I and let all visible moves of player II be \emph{continue}. Let $a$ be the probability that player I stops at date $0$ and never again, $b$ the probability that he continues at date $0$ and stops later, and $c$ the probability that he never stops. The remaining case is a stop at date $0$ followed by another stop, so $a+b+c\le1$. The move of player II at date $1$ does not affect these numbers, since player I does not observe it. Player II has three replies.
+\begin{itemize}[nosep]
+\item Stop at date $1$ and continue for ever after. Player I wins exactly when $2\le n_{\rm I}<\infty$, with probability $b$.
+\item Continue until player I makes a visible stop, then stop at the next date. Player I wins exactly when he stops at date $0$ and never again, with probability $a$.
+\item Do the same, but stop in any case at a late odd date $N$. Then $n_{\rm II}<\infty$, so player I loses after a stop at date $0$. He also loses if his first stop is at a date from $2$ to $N-1$. He wins with probability at most $c+o(1)$ as $N\to\infty$.
+\end{itemize}
+So player II can hold player I to $\min(a,b,c)+o(1)\le\frac13+o(1)$.
+
+\paragraph{The upper value is $1/2$.}
+Let player II choose with probability $\frac12$ each of the first two replies above. Fix a pure strategy of player I. If it stops at date $0$, it loses against the first reply. If it continues at date $0$, it loses against the second reply, since player II stops only after a stop of player I. So player I wins with probability at most $\frac12$.
+
+Now fix a strategy of player II, and let $p$ be the probability that he never stops when all visible moves of player I are \emph{continue}. If player I stops at date $0$ and continues for ever after, he wins with probability $p$. If he continues until a late even date and stops there, he wins with probability at least $1-p-o(1)$. So player I can secure $\max(p,1-p)-o(1)\ge\frac12-o(1)$.
+
+Hence $\underline v=\frac13$ and $\overline v=\frac12$. This does not conflict with the determinacy theorems of \citet{Shmaya} and \citet{Atashbar}, because the moves at dates $0$ and $1$ are never disclosed.
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{3pt}
+
+\bibitem[Arieli and Levy(2015)]{ArieliLevy}
+Arieli, I., and Y. J. Levy. 2015. ``Determinacy of Games with Stochastic Eventual Perfect Monitoring.''
+\emph{Games Econ. Behav.} 91: 166--185. \href{https://doi.org/10.1016/j.geb.2015.04.003}{doi:10.1016/j.geb.2015.04.003}.
+
+\bibitem[Atashbar(2026)]{Atashbar}
+Atashbar, T. 2026. ``Infinite Games with Eventual Perfect Monitoring Have a Value for Every Bounded Borel Payoff.'' Preprint.
+\href{https://doi.org/10.5281/zenodo.25620804}{doi:10.5281/zenodo.25620804}. \url{https://github.com/tatashbar/determinacy-eventual-perfect-monitoring}.
+
+\bibitem[Bae(2026)]{Bae}
+Bae, J. H. 2026. ``A Single Private Signal Can Destroy Approximate Equilibria in Stopping Games.'' Preprint, 10 November 2026. \href{https://doi.org/10.5281/zenodo.24091944}{doi:10.5281/zenodo.24091944}.
+
+\bibitem[Berwanger and van den Bogaard(2015)]{BB}
+Berwanger, D., and M. van den Bogaard. 2015. ``Games with Delays: A Frankenstein Approach.'' In \emph{FSTTCS 2015}, LIPIcs 45, 307--319. \href{https://doi.org/10.4230/LIPIcs.FSTTCS.2015.307}{doi:10.4230/LIPIcs.FSTTCS.2015.307}.
+
+\bibitem[Flesch et~al.(2003)]{FTV}
+Flesch, J., F. Thuijsman, and O. J. Vrieze. 2003. ``Stochastic Games with Non-Observable Actions.'' \emph{Math. Methods Oper. Res.} 58: 459--475. \href{https://doi.org/10.1007/s001860300293}{doi:10.1007/s001860300293}.
+
+\bibitem[Laraki et~al.(2005)]{LSV}
+Laraki, R., E. Solan, and N. Vieille. 2005. ``Continuous-Time Games of Timing.'' \emph{J. Econ. Theory} 120: 206--238. \href{https://doi.org/10.1016/j.jet.2004.02.001}{doi:10.1016/j.jet.2004.02.001}.
+
+\bibitem[Levy(2020)]{Levy}
+Levy, Y. J. 2020. ``On Games without Approximate Equilibria.'' \emph{Int. J. Game Theory} 49: 1125--1128. \href{https://doi.org/10.1007/s00182-020-00734-0}{doi:10.1007/s00182-020-00734-0}.
+
+\bibitem[Rosenberg et~al.(2003)]{RSV}
+Rosenberg, D., E. Solan, and N. Vieille. 2003. ``The MaxMin Value of Stochastic Games with Imperfect Monitoring.'' \emph{Int. J. Game Theory} 32: 133--150. \href{https://doi.org/10.1007/s001820300150}{doi:10.1007/s001820300150}.
+
+\bibitem[Shmaya(2011)]{Shmaya}
+Shmaya, E. 2011. ``The Determinacy of Infinite Games with Eventual Perfect Monitoring.'' \emph{Proc. Amer. Math. Soc.}
+139: 3665--3678. \href{https://arxiv.org/abs/0902.2254v2}{\mbox{arXiv:0902.2254v2}}.
+
+\bibitem[Shmaya and Solan(2004)]{ShmayaSolan}
+Shmaya, E., and E. Solan. 2004. ``Two-Player Nonzero-Sum Stopping Games in Discrete Time.'' \emph{Ann. Probab.} 32: 2733--2764. \href{https://doi.org/10.1214/009117904000000162}{doi:10.1214/009117904000000162}.
+
+\bibitem[Simon et~al.(2026)]{SST}
+Simon, R. S., E. Solan, and G. Tomkowicz. 2026. ``Multiplayer Stopping Games with a Conditionally Atomless Filtration.'' Preprint. \href{https://arxiv.org/abs/2611.07184}{\mbox{arXiv:2611.07184}}.
+
+\bibitem[Simon and Tomkowicz(2018)]{SimonTomkowicz}
+Simon, R. S., and G. Tomkowicz. 2018. ``A Bayesian Game without $\epsilon$-Equilibria.'' \emph{Israel J. Math.} 227: 215--231. \href{https://doi.org/10.1007/s11856-018-1725-x}{doi:10.1007/s11856-018-1725-x}. \href{https://arxiv.org/abs/1702.02090}{\mbox{arXiv:1702.02090}}.
+
+\bibitem[Solan(2025)]{SolanBook}
+Solan, E. 2025. \emph{Borel Games}. Chapman and Hall/CRC. \href{https://doi.org/10.1201/9781003582106}{doi:10.1201/9781003582106}.
+
+\bibitem[Yin(2026)]{Yin}
+Yin, Z. 2026. ``Approximate Equilibria in Multiplayer Blackwell Games.'' Preprint. \href{https://arxiv.org/abs/2612.40161}{\mbox{arXiv:2612.40161}}.
+
+\end{thebibliography}
+
+\end{document}
